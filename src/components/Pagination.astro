@@ -3,7 +3,6 @@ import type { Page } from "astro";
 import type { CollectionEntry } from "astro:content";
 import IconArrowLeft from "@/assets/icons/IconArrowLeft.svg";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
-import LinkButton from "./LinkButton.astro";
 import { useTranslations } from "@/i18n";
 
 type Props = {
@@ -11,36 +10,96 @@ type Props = {
 };
 
 const { page } = Astro.props;
-
 const t = useTranslations(Astro.currentLocale);
+
+const normalizedCurrent = page.url.current.replace(/\/+$/, "");
+const basePath =
+  page.currentPage > 1
+    ? normalizedCurrent.replace(new RegExp(`/${page.currentPage}$`), "")
+    : normalizedCurrent;
+
+const pageHref = (num: number) =>
+  num === 1 ? `${basePath}/` : `${basePath}/${num}/`;
+
+const formatFolio = (num: number) => String(num).padStart(2, "0");
+
+const pages = Array.from({ length: page.lastPage }, (_, i) => i + 1);
 ---
 
 {
   page.lastPage > 1 && (
     <nav
-      class="mt-auto mb-8 flex justify-center gap-4"
+      class="app-layout mt-12 mb-8 flex items-center justify-center gap-6"
       role="navigation"
       aria-label="Pagination Navigation"
     >
-      <LinkButton
-        disabled={!page.url.prev}
-        href={page.url.prev as string}
-        class:list={["select-none", { "opacity-50": !page.url.prev }]}
-        aria-label={t.a11y.goToPreviousPage}
-      >
-        <IconArrowLeft class="inline-block rtl:rotate-180" />
-        {t.pagination.prev}
-      </LinkButton>
-      {page.currentPage} / {page.lastPage}
-      <LinkButton
-        disabled={!page.url.next}
-        href={page.url.next as string}
-        class:list={["select-none", { "opacity-50": !page.url.next }]}
-        aria-label={t.a11y.goToNextPage}
-      >
-        {t.pagination.next}
-        <IconArrowRight class="inline-block rtl:rotate-180" />
-      </LinkButton>
+      {page.url.prev ? (
+        <a
+          href={page.url.prev}
+          aria-label={t.a11y.goToPreviousPage}
+          class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 font-hand text-xl tracking-wide transition-colors"
+        >
+          <IconArrowLeft class="size-3.5 rtl:rotate-180" />
+          <span>{t.pagination.prev}</span>
+        </a>
+      ) : (
+        <span
+          aria-disabled="true"
+          class="text-muted-foreground/30 inline-flex items-center gap-1.5 font-hand text-xl tracking-wide select-none"
+        >
+          <IconArrowLeft class="size-3.5 rtl:rotate-180" />
+          <span>{t.pagination.prev}</span>
+        </span>
+      )}
+
+      <ol class="font-editorial-meta flex items-center gap-1">
+        {pages.map(num => {
+          const isCurrent = num === page.currentPage;
+          return (
+            <li>
+              {isCurrent ? (
+                <span
+                  aria-current="page"
+                  class="text-foreground relative inline-flex size-8 items-center justify-center text-xs font-medium"
+                >
+                  {formatFolio(num)}
+                  <span
+                    aria-hidden="true"
+                    class="bg-accent absolute inset-x-0 bottom-0.5 mx-auto size-1 rounded-full"
+                  />
+                </span>
+              ) : (
+                <a
+                  href={pageHref(num)}
+                  aria-label={`${t.pagination.page} ${num}`}
+                  class="text-muted-foreground/70 hover:text-foreground inline-flex size-8 items-center justify-center text-xs transition-colors"
+                >
+                  {formatFolio(num)}
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
+      {page.url.next ? (
+        <a
+          href={page.url.next}
+          aria-label={t.a11y.goToNextPage}
+          class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 font-hand text-xl tracking-wide transition-colors"
+        >
+          <span>{t.pagination.next}</span>
+          <IconArrowRight class="size-3.5 rtl:rotate-180" />
+        </a>
+      ) : (
+        <span
+          aria-disabled="true"
+          class="text-muted-foreground/30 inline-flex items-center gap-1.5 font-hand text-xl tracking-wide select-none"
+        >
+          <span>{t.pagination.next}</span>
+          <IconArrowRight class="size-3.5 rtl:rotate-180" />
+        </span>
+      )}
     </nav>
   )
 }

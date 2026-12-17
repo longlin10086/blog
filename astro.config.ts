@@ -54,7 +54,7 @@ export default defineConfig({
       ],
     }),
     shikiConfig: {
-      themes: { light: "min-light", dark: "night-owl" },
+      themes: { light: "vitesse-light", dark: "vitesse-dark" },
       defaultColor: false,
       wrap: false,
       transformers: [
@@ -70,11 +70,35 @@ export default defineConfig({
   },
   fonts: [
     {
+      name: "Newsreader",
+      cssVariable: "--font-newsreader",
+      provider: fontProviders.google(),
+      fallbacks: ["Georgia", "serif"],
+      weights: [400, 500, 600, 700],
+      styles: ["normal", "italic"],
+    },
+    {
+      name: "Literata",
+      cssVariable: "--font-literata",
+      provider: fontProviders.google(),
+      fallbacks: ["Georgia", "serif"],
+      weights: [400, 500, 600, 700],
+      styles: ["normal", "italic"],
+    },
+    {
+      name: "Caveat",
+      cssVariable: "--font-caveat",
+      provider: fontProviders.google(),
+      fallbacks: ["cursive"],
+      weights: [400, 500],
+      styles: ["normal"],
+    },
+    {
       name: "Google Sans Code",
       cssVariable: "--font-google-sans-code",
       provider: fontProviders.google(),
       fallbacks: ["monospace"],
-      weights: [300, 400, 500, 600, 700],
+      weights: [400, 500, 600, 700],
       styles: ["normal", "italic"],
       formats: ["woff", "ttf"],
     },

@@ -16,6 +16,7 @@ import BackToTopButton from "./_components/BackToTopButton.astro";
 import AdjacentPostNav from "./_components/AdjacentPostNav.astro";
 import PostToc from "./_components/PostToc.astro";
 import PostEnd from "@/custom/PostEnd.astro";
+import { getReadingStats } from "@/utils/getReadingStats";
 import config from "@/config";
 
 export async function getStaticPaths() {
@@ -78,6 +79,7 @@ const {
 
 const { Content, headings } = await render(post);
 const tocHeadings = config.features.toc && !hideToc ? headings : [];
+const readingStats = getReadingStats(post.body);
 
 let ogImageUrl: string | undefined;
 
@@ -114,31 +116,40 @@ const ogImage = ogImageUrl
 
   <main
     id="main-content"
-    class:list={["app-layout", { "mt-8": !config.features.showBackButton }]}
+    class:list={["app-layout", { "mt-10": !config.features.showBackButton }]}
     data-pagefind-body
   >
-    <h1
-      style={{ viewTransitionName: toTransitionName(post.id) }}
-      class="text-accent inline-block text-2xl font-bold sm:text-3xl"
-    >
-      {title}
-    </h1>
-
-    <div class="my-2 flex items-center gap-2">
-      <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
-      <span
-        aria-hidden="true"
-        class:list={[
-          "text-muted-foreground max-sm:hidden",
-          { hidden: !config.features.editPost?.enabled || hideEditPost },
-        ]}
+    <header class="mb-10">
+      <h1
+        style={{ viewTransitionName: toTransitionName(post.id) }}
+        class="text-foreground font-serif text-[1.75rem] leading-[1.3] font-semibold tracking-tight sm:text-[2.15rem]"
       >
-        |
-      </span>
-      <EditPost {hideEditPost} {post} class="max-sm:hidden" />
-    </div>
+        {title}
+      </h1>
 
-    <div class="post-body mt-8">
+      <div
+        class="font-editorial-meta text-muted-foreground mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-[0.8125rem]"
+      >
+        <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
+        <span aria-hidden="true" class="opacity-45">&middot;</span>
+        <span>约 {readingStats.words.toLocaleString("en-US")} 字</span>
+        <span aria-hidden="true" class="opacity-45">&middot;</span>
+        <span>阅读约 {readingStats.minutes} 分钟</span>
+        <span
+          aria-hidden="true"
+          class:list={[
+            "opacity-45 max-sm:hidden",
+            { hidden: !config.features.editPost?.enabled || hideEditPost },
+          ]}
+        >
+          &middot;
+        </span>
+        <EditPost {hideEditPost} {post} class="max-sm:hidden" />
+      </div>
+      <div aria-hidden="true" class="bg-border/90 mt-7 h-px w-10"></div>
+    </header>
+
+    <div class="post-body">
       <PostToc headings={tocHeadings} />
       <article
         id="article"
@@ -152,13 +163,20 @@ const ogImage = ogImageUrl
       </article>
     </div>
 
-    <hr class="my-8 border-dashed" />
+    <div
+      aria-hidden="true"
+      class="text-muted-foreground/45 my-12 flex items-center justify-center gap-4 text-xs tracking-[0.4em] select-none"
+    >
+      <span>&middot;</span>
+      <span>&#10022;</span>
+      <span>&middot;</span>
+    </div>
 
     <BackToTopButton headings={tocHeadings} />
 
-    <div class="sm:my-8 sm:flex sm:items-start sm:justify-between sm:gap-8">
-      <div class="mt-4 mb-8 flex items-start justify-between gap-4 sm:my-0">
-        <ul class="flex flex-wrap gap-4">
+    <div class="sm:my-8 sm:flex sm:items-center sm:justify-between sm:gap-8">
+      <div class="mt-4 mb-6 flex items-center justify-between gap-4 sm:my-0">
+        <ul class="flex flex-wrap gap-2">
           {
             tags.map(tag => (
               <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />
@@ -175,7 +193,7 @@ const ogImage = ogImageUrl
       <PostEnd {post} />
     </div>
 
-    <hr class="my-8 border-dashed" />
+    <hr class="border-border/75 my-10" />
 
     <AdjacentPostNav {prevPost} {nextPost} />
   </main>
@@ -186,10 +204,10 @@ const ogImage = ogImageUrl
   function createProgressBar() {
     const progressContainer = document.createElement("div");
     progressContainer.className =
-      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+      "progress-container fixed top-0 z-10 h-[2px] w-full bg-transparent pointer-events-none";
 
     const progressBar = document.createElement("div");
-    progressBar.className = "progress-bar h-1 w-0 bg-accent";
+    progressBar.className = "progress-bar h-[2px] w-0 bg-accent/80";
     progressBar.id = "myBar";
 
     progressContainer.appendChild(progressBar);
@@ -252,7 +270,7 @@ const ogImage = ogImageUrl
         : "-top-3";
 
       const copyButton = document.createElement("button");
-      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+      copyButton.className = `copy-code absolute end-3 ${topClass} rounded-md bg-surface/90 border border-border/80 px-2 py-0.5 font-mono text-[11px] leading-4 text-muted-foreground hover:text-foreground transition-colors`;
       copyButton.innerHTML = copyButtonLabel;
       codeBlock.setAttribute("tabindex", "0");
       codeBlock.appendChild(copyButton);

@@ -6,25 +6,33 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
   * {
-    @apply border-border outline-accent/75;
-    scrollbar-width: auto;
+    @apply border-border outline-accent/60;
+    scrollbar-width: thin;
     scrollbar-color: var(--color-muted) transparent;
   }
+
   h1,
   h2,
   h3,
-  h4,
-  h5,
-  h6 {
-    font-family:
-      "Noto Sans SC Variable", var(--font-google-sans-code), sans-serif;
+  h4 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
   }
+
   a,
   button,
   #main-content {
-    @apply outline-accent outline-offset-1 focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
+    @apply outline-accent outline-offset-2 focus-visible:no-underline focus-visible:outline-2;
   }
+
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
@@ -32,17 +40,26 @@
 }
 
 @utility max-w-app {
-  @apply max-w-3xl;
+  max-width: 43rem;
 }
 
 @utility app-layout {
-  @apply max-w-app mx-auto w-full px-4;
+  @apply max-w-app mx-auto w-full px-5 sm:px-6;
 }
 
 @utility active-nav {
-  @apply underline decoration-wavy decoration-2 underline-offset-8;
+  @apply text-foreground font-medium;
+}
+
+@utility font-editorial-meta {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@utility font-hand {
+  font-family: var(--font-hand);
 }
 
 :target {
-  scroll-margin-block: 1rem;
+  scroll-margin-block: 2rem;
 }

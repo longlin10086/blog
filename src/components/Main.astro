@@ -19,10 +19,23 @@ const backUrl = config.features.showBackButton
 <main
   data-backUrl={backUrl}
   id="main-content"
-  class:list={["app-layout pb-4", className]}
+  class:list={["app-layout pb-6", className]}
 >
-  <h1 class="text-2xl font-semibold sm:text-3xl">{pageTitle}</h1>
-  <p class="mt-2 mb-6 italic">{pageDesc}</p>
+  <header class="mb-9">
+    <h1
+      class="text-foreground font-serif text-2xl font-semibold tracking-tight sm:text-3xl"
+    >
+      {pageTitle}
+    </h1>
+    {
+      pageDesc && (
+        <p class="font-hand text-muted-foreground/85 mt-2 text-xl leading-snug tracking-wide sm:text-[1.35rem]">
+          {pageDesc}
+        </p>
+      )
+    }
+    <div aria-hidden="true" class="bg-border/90 mt-6 h-px w-10"></div>
+  </header>
   <slot />
 </main>
 

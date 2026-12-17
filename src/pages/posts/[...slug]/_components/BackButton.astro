@@ -15,9 +15,9 @@ const t = useTranslations(locale);
       <LinkButton
         id="back-button"
         href={getRelativeLocaleUrl(locale, "")}
-        class="focus-outline hover:text-foreground/75 -ms-2 mt-8 mb-2"
+        class="focus-outline text-muted-foreground hover:text-foreground -ms-1 mt-8 mb-4 inline-flex items-center gap-1 text-xs transition-colors"
       >
-        <IconChevronLeft class="inline-block size-6 rtl:rotate-180" />
+        <IconChevronLeft class="inline-block size-4 rtl:rotate-180" />
         <span>{t.post.goBack}</span>
       </LinkButton>
     </div>

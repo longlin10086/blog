@@ -1,6 +1,5 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
-import IconUnderline from "@/assets/icons/IconUnderline.svg";
 import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
 import IconArchive from "@/assets/icons/IconArchive.svg";
 import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
@@ -8,7 +7,8 @@ import IconSearch from "@/assets/icons/IconSearch.svg";
 import IconMoon from "@/assets/icons/IconMoon.svg";
 import IconX from "@/assets/icons/IconX.svg";
 import LinkButton from "./LinkButton.astro";
-import { getAssetPath, stripBase, stripLocale } from "@/utils/withBase";
+import SignatureLogo from "./SignatureLogo.astro";
+import { stripBase, stripLocale } from "@/utils/withBase";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
@@ -17,8 +17,6 @@ const { site, features } = config;
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
 
-// Strip the base prefix so isActive comparisons work regardless of deploy subdirectory.
-// e.g. with base "/blog": "/blog/posts/slug" → "/posts/slug"
 const relativePath = stripBase(Astro.url.pathname);
 const pathWithoutTrailingSlash =
   relativePath.endsWith("/") && relativePath !== "/"
@@ -32,151 +30,160 @@ const isActive = (path: string) => {
   const pathArray = path.split("/").filter(p => p.trim());
   return currentPath === path || currentPathArray[0] === pathArray[0];
 };
+
+const navLinks = [
+  { href: "posts", label: t.nav.posts, path: "/posts" },
+  { href: "tags", label: t.nav.tags, path: "/tags" },
+  { href: "about", label: t.nav.about, path: "/about" },
+  { href: "friends", label: "Friends", path: "/friends" },
+];
 ---
 
 <a
   id="skip-to-content"
   href="#main-content"
-  class="bg-background text-accent absolute inset-s-16 -top-full z-50 px-3 py-2 backdrop-blur-lg transition-all focus:top-4"
+  class="bg-background text-accent absolute inset-s-16 -top-full z-50 px-3 py-2 text-sm backdrop-blur-lg transition-all focus:top-4"
 >
   {t.a11y.skipToContent}
 </a>
 
-<header
-  class="app-layout flex flex-col items-center justify-between sm:flex-row"
->
+<header class="app-layout">
   <div
-    class="border-border bg-background relative flex w-full items-baseline justify-between border-b py-4 sm:items-center sm:py-6"
+    class="header-rule bg-background relative flex w-full flex-col py-5 sm:flex-row sm:items-center sm:justify-between sm:py-7"
   >
-    <a
-      href={getRelativeLocaleUrl(locale, "")}
-      class="absolute py-1 text-xl leading-8 font-semibold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"
-    >
-      <img
-        src={getAssetPath("assets/logo.png")}
-        alt={site.title}
-        width="144"
-        height="52"
-        class="h-10 w-auto object-contain sm:h-11"
-      />
-    </a>
-    <nav
-      id="nav-menu"
-      class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"
-    >
+    <div class="flex w-full items-center justify-between sm:w-auto">
+      <a
+        href={getRelativeLocaleUrl(locale, "")}
+        class="text-foreground hover:text-accent shrink-0 py-0.5 transition-colors duration-200"
+        aria-label={site.title}
+        transition:persist="signature-logo"
+      >
+        <SignatureLogo class="h-9 w-auto sm:h-10" />
+      </a>
       <button
         id="menu-btn"
-        class="focus-outline self-end p-2 sm:hidden"
+        class="focus-outline text-muted-foreground hover:text-foreground hover:bg-surface rounded-full p-2 transition-colors sm:hidden"
         aria-label={t.a11y.openMenu}
         aria-expanded="false"
         aria-controls="menu-items"
         data-label-open={t.a11y.openMenu}
         data-label-close={t.a11y.closeMenu}
       >
-        <IconX id="close-icon" class="hidden" />
-        <IconMenuDeep id="menu-icon" />
+        <IconX id="close-icon" class="hidden size-5" />
+        <IconMenuDeep id="menu-icon" class="size-5" />
       </button>
+    </div>
+
+    <nav id="nav-menu" class="w-full sm:w-auto">
       <ul
         id="menu-items"
-        class="[&>li>a]:hover:text-accent mt-4 hidden w-44 grid-cols-2 place-content-center gap-2 sm:mt-0 sm:flex sm:w-auto sm:gap-x-5 sm:gap-y-0 sm:[&>li]:h-8 [&>li>a]:block [&>li>a]:px-4 [&>li>a]:py-3 [&>li>a]:text-center [&>li>a]:font-medium sm:[&>li>a]:px-2 sm:[&>li>a]:py-1"
+        class="mt-4 hidden grid-cols-2 place-content-center gap-1.5 sm:mt-0 sm:flex sm:items-center sm:gap-x-1"
       >
-        <li class="col-span-2">
-          <a
-            href={getRelativeLocaleUrl(locale, "posts")}
-            class:list={{ "active-nav": isActive("/posts") }}
-          >
-            {t.nav.posts}
-          </a>
-        </li>
-        <li class="col-span-2">
-          <a
-            href={getRelativeLocaleUrl(locale, "tags")}
-            class:list={{ "active-nav": isActive("/tags") }}
-          >
-            {t.nav.tags}
-          </a>
-        </li>
-        <li class="col-span-2">
-          <a
-            href={getRelativeLocaleUrl(locale, "about")}
-            class:list={{ "active-nav": isActive("/about") }}
-          >
-            {t.nav.about}
-          </a>
-        </li>
-        <li class="col-span-2">
-          <a
-            href={getRelativeLocaleUrl(locale, "friends")}
-            class:list={{ "active-nav": isActive("/friends") }}
-          >
-            Friends
-          </a>
-        </li>
         {
-          features.showArchives && (
-            <li class="col-span-2">
+          navLinks.map(({ href, label, path }) => {
+            const active = isActive(path);
+            return (
+              <li class="col-span-2 sm:col-span-1">
+                <a
+                  href={getRelativeLocaleUrl(locale, href)}
+                  aria-current={active ? "page" : undefined}
+                  class:list={[
+                    "relative block px-3 py-2 text-center font-serif text-[0.95rem] tracking-wide transition-colors duration-200 sm:py-1.5",
+                    active
+                      ? "text-foreground font-medium"
+                      : "text-muted-foreground hover:text-foreground",
+                  ]}
+                >
+                  <span>{label}</span>
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      class="bg-accent mx-auto mt-0.5 hidden size-1 rounded-full sm:absolute sm:inset-x-0 sm:-bottom-0.5 sm:mt-0 sm:block"
+                    />
+                  )}
+                </a>
+              </li>
+            );
+          })
+        }
+
+        <li
+          class="col-span-2 mt-2 flex items-center justify-center gap-1 border-t border-border/50 pt-2 sm:mt-0 sm:ms-3 sm:border-t-0 sm:pt-0"
+        >
+          {
+            features.showArchives && (
               <LinkButton
                 href={getRelativeLocaleUrl(locale, "archives")}
+                aria-current={isActive("/archives") ? "page" : undefined}
                 class:list={[
-                  "focus-outline flex size-full justify-center p-3 sm:relative sm:size-8 sm:p-0",
-                  { "active-nav": isActive("/archives") },
+                  "focus-outline hover:bg-surface relative flex size-8 items-center justify-center rounded-full transition-colors duration-200",
+                  isActive("/archives")
+                    ? "text-foreground bg-surface/80"
+                    : "text-muted-foreground hover:text-foreground",
                 ]}
                 title={t.nav.archives}
                 aria-label={t.nav.archives}
               >
-                <IconArchive class="hidden sm:absolute sm:top-1/2 sm:left-1/2 sm:block sm:size-6 sm:-translate-x-1/2 sm:-translate-y-1/2" />
-                <span class="sm:sr-only">{t.nav.archives}</span>
-                {isActive("/archives") && (
-                  <IconUnderline
-                    aria-hidden="true"
-                    class="scale-125 max-sm:hidden sm:absolute sm:bottom-0 sm:w-6"
-                  />
-                )}
+                <IconArchive class="size-[17px]" />
+                <span class="sr-only">{t.nav.archives}</span>
               </LinkButton>
-            </li>
-          )
-        }
-        {
-          features.search !== false && (
-            <li class="col-span-1 flex items-center justify-center">
+            )
+          }
+          {
+            features.search !== false && (
               <LinkButton
                 href={getRelativeLocaleUrl(locale, "search")}
-                class:list={["focus-outline relative size-8"]}
+                aria-current={isActive("/search") ? "page" : undefined}
+                class:list={[
+                  "focus-outline hover:bg-surface relative flex size-8 items-center justify-center rounded-full transition-colors duration-200",
+                  isActive("/search")
+                    ? "text-foreground bg-surface/80"
+                    : "text-muted-foreground hover:text-foreground",
+                ]}
                 title={t.nav.search}
                 aria-label={t.nav.search}
               >
-                <IconSearch class="absolute top-1/2 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2" />
+                <IconSearch class="size-[17px]" />
                 <span class="sr-only">{t.nav.search}</span>
-                {isActive("/search") && (
-                  <IconUnderline
-                    aria-hidden="true"
-                    class="absolute bottom-0 w-6 scale-125 max-sm:inset-s-2"
-                  />
-                )}
               </LinkButton>
-            </li>
-          )
-        }
-        {
-          features.lightAndDarkMode && (
-            <li class="col-span-1 flex items-center justify-center">
+            )
+          }
+          {
+            features.lightAndDarkMode && (
               <button
                 id="theme-btn"
-                class="focus-outline hover:[&>svg]:stroke-accent relative size-12 p-4 sm:size-8"
+                class="focus-outline text-muted-foreground hover:text-foreground hover:bg-surface relative flex size-8 items-center justify-center rounded-full transition-colors duration-200"
                 title={t.a11y.toggleTheme}
                 aria-label="auto"
                 aria-live="polite"
               >
-                <IconMoon class="absolute top-[50%] left-[50%] translate-[-50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-                <IconSunHigh class="absolute top-[50%] left-[50%] translate-[-50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+                <IconMoon class="size-[17px] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+                <IconSunHigh class="absolute size-[17px] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
               </button>
-            </li>
-          )
-        }
+            )
+          }
+        </li>
       </ul>
     </nav>
   </div>
 </header>
+
+<style>
+  .header-rule::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in oklab, var(--color-border) 85%, transparent) 12%,
+      color-mix(in oklab, var(--color-border) 85%, transparent) 88%,
+      transparent
+    );
+  }
+</style>
 
 <script>
   function toggleNav() {

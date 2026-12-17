@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import IconRss from "@/assets/icons/IconRss.svg";
 import Socials from "./Socials.astro";
 import { useTranslations } from "@/i18n";
 
@@ -17,17 +18,48 @@ const copyrightYear =
 ---
 
 <footer
-  class:list={["app-layout", { "mt-auto": !noMarginTop }, className]}
+  class:list={["app-layout", { "mt-auto pt-14": !noMarginTop }, className]}
   {...attrs}
 >
   <div
-    class="border-border flex flex-col items-center justify-between border-t py-6 sm:flex-row-reverse sm:py-4"
+    class="footer-rule text-muted-foreground relative flex flex-col items-center justify-between gap-3 py-8 text-xs sm:flex-row-reverse"
   >
-    <Socials />
-    <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row">
+    <div class="flex items-center gap-1">
+      <Socials />
+      <a
+        target="_blank"
+        href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`}
+        class="text-muted-foreground hover:text-foreground p-1.5 transition-colors"
+        aria-label="RSS Feed"
+        title="RSS Feed"
+      >
+        <IconRss class="inline-block size-[17px] stroke-current stroke-[1.75]" />
+        <span class="sr-only">RSS Feed</span>
+      </a>
+    </div>
+    <div
+      class="font-editorial-meta flex flex-col items-center whitespace-nowrap opacity-80 sm:flex-row"
+    >
       <span>{t.footer.copyright} &#169; {copyrightYear}</span>
-      <span class="hidden sm:inline">&nbsp;|&nbsp;</span>
+      <span class="hidden opacity-45 sm:inline">&nbsp;&middot;&nbsp;</span>
       <span>{t.footer.allRightsReserved}</span>
     </div>
   </div>
 </footer>
+
+<style>
+  .footer-rule::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in oklab, var(--color-border) 85%, transparent) 12%,
+      color-mix(in oklab, var(--color-border) 85%, transparent) 88%,
+      transparent
+    );
+  }
+</style>

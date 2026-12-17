@@ -10,8 +10,10 @@ let highlightObserver: IntersectionObserver | null = null;
 
 function revealHighlight(el: HTMLElement, delayMs = 0) {
   if (el.dataset.highlighted === "true") return;
-  if (delayMs > 0) {
-    el.style.setProperty("--highlight-delay", `${delayMs}ms`);
+  const baseDelay = Number(el.dataset.highlightDelay ?? 0);
+  const totalDelay = baseDelay + delayMs;
+  if (totalDelay > 0) {
+    el.style.setProperty("--highlight-delay", `${totalDelay}ms`);
   }
   el.dataset.highlighted = "true";
 }

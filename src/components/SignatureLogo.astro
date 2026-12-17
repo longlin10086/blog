@@ -1,0 +1,98 @@
+---
+type Props = {
+  class?: string;
+};
+
+const { class: className = "" } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 166 58"
+  class:list={["signature-logo", className]}
+  role="img"
+  aria-label="Longlin"
+>
+  <g
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.35"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <!-- L -->
+    <path
+      class="sig-stroke sig-s1"
+      pathLength="1"
+      d="M 14 14.5 C 20 15.5, 31 11.5, 29.5 6.5 C 28 3, 21.5 6, 18 16.5 C 15 25.5, 11.5 37.5, 7 37 C 5 36.5, 6.5 32.5, 10.5 33.5 C 15.5 34.8, 22.5 37.2, 31.5 32.5"
+    ></path>
+    <!-- o n -->
+    <path
+      class="sig-stroke sig-s2"
+      pathLength="1"
+      d="M 45 25 C 41.5 22, 34.5 23, 32.5 29 C 30.5 35, 36 37.5, 41 35.5 C 45.5 33.5, 47 27, 44.5 25 C 47 26.5, 50.5 26, 53.5 24 C 52.5 29, 51.5 33, 50.5 36 C 53 29.5, 58 23, 62 24 C 65 24.8, 64 31, 63.5 35 C 63.5 37, 66.5 36.5, 70.5 32.5"
+    ></path>
+    <!-- g l i n -->
+    <path
+      class="sig-stroke sig-s3"
+      pathLength="1"
+      d="M 83.5 25 C 80 22, 73 23, 71 29 C 69 35, 74 37, 79 34 C 82 32, 84 28, 85 24 C 83 33, 80 45, 76 51 C 73 55, 68 53, 70 48 C 72 42.5, 83 38, 93 29.5 C 100 23.5, 107.5 14, 105.5 9 C 103.5 6, 99 12, 97.5 22.5 C 96 31, 96.5 36, 101.5 36 C 105.5 36, 109.5 31, 112.5 25 C 111.5 30, 111 34, 112.5 36 C 114.5 37.2, 119 33, 122.5 24.5 C 121.5 29.5, 120.5 33, 120 36 C 123 29, 128.5 23, 132.5 24 C 135.5 24.8, 134.5 31, 134.5 35 C 134.5 37, 140 36, 153 30.5"
+    ></path>
+    <!-- dot of i -->
+    <path
+      class="sig-stroke sig-s4"
+      pathLength="1"
+      d="M 114.5 17.5 L 116.2 15.8"
+    ></path>
+  </g>
+</svg>
+
+<style>
+  .signature-logo {
+    overflow: visible;
+  }
+
+  .sig-stroke {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation-name: sig-draw;
+    animation-fill-mode: forwards;
+  }
+
+  .sig-s1 {
+    animation-duration: 0.62s;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+    animation-delay: 0.08s;
+  }
+
+  .sig-s2 {
+    animation-duration: 0.68s;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+    animation-delay: 0.62s;
+  }
+
+  .sig-s3 {
+    animation-duration: 1.2s;
+    animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+    animation-delay: 1.22s;
+  }
+
+  .sig-s4 {
+    animation-duration: 0.16s;
+    animation-timing-function: ease-out;
+    animation-delay: 2.35s;
+  }
+
+  @keyframes sig-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sig-stroke {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

@@ -29,7 +29,7 @@ const t = useTranslations(locale);
   <Breadcrumb />
 
   <Main pageTitle={t.pages.postsTitle} pageDesc={t.pages.postsDesc}>
-    <ul>
+    <ul class="group/list space-y-1.5">
       {page.data.map(data => <Card {...data} />)}
     </ul>
   </Main>

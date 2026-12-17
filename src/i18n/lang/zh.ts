@@ -39,19 +39,19 @@ export default {
     allRightsReserved: "All rights reserved.",
   },
   pages: {
-    tagTitle: "Tag",
+    tagTitle: "分類",
     tagDesc: "All the articles with the tag",
 
-    tagsTitle: "Tags",
+    tagsTitle: "分類索引",
     tagsDesc: "All the tags used in posts.",
 
-    postsTitle: "Posts",
+    postsTitle: "記事一覧",
     postsDesc: "All the articles I've posted.",
 
-    archivesTitle: "Archives",
+    archivesTitle: "時系列記録",
     archivesDesc: "All the articles I've archived.",
 
-    searchTitle: "Search",
+    searchTitle: "記事検索",
     searchDesc: "Search any article ...",
   },
   a11y: {

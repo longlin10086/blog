@@ -12,8 +12,8 @@ import config from "@/config";
 <Layout title={`Friends | ${config.site.title}`}>
   <Header />
   <Breadcrumb />
-  <Main pageTitle="友链">
-    <div class="mt-4 flex flex-wrap gap-4">
+  <Main pageTitle="友人帳" pageDesc="Kindred spirits along the way.">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {
         FRIENDS.map(friend => (
           <FriendCard

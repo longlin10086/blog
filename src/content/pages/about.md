@@ -1,6 +1,6 @@
 ---
 title: "自己紹介"
-description: "关于 Longlin"
+description: "A few words about myself."
 ---
 
 十九以上，二十未满。

@@ -1,0 +1,104 @@
+/* Custom Giscus light theme aligned with Longlin's Blog Editorial Paper palette
+ * Background: #faf9f5 | Surface: #f2efe8 | Border: #e5e0d5
+ * Text: #1f1e1c | Muted: #6b6860 | Accent: #2c5f7c
+ */
+main {
+  --color-prettylights-syntax-comment: #6b6860;
+  --color-prettylights-syntax-constant: #2c5f7c;
+  --color-prettylights-syntax-entity: #6f42c1;
+  --color-prettylights-syntax-storage-modifier-import: #1f1e1c;
+  --color-prettylights-syntax-entity-tag: #22663a;
+  --color-prettylights-syntax-keyword: #b53a2e;
+  --color-prettylights-syntax-string: #2c5f7c;
+  --color-prettylights-syntax-variable: #9c5221;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #b53a2e;
+  --color-prettylights-syntax-invalid-illegal-text: #faf9f5;
+  --color-prettylights-syntax-invalid-illegal-bg: #b53a2e;
+  --color-prettylights-syntax-carriage-return-text: #faf9f5;
+  --color-prettylights-syntax-carriage-return-bg: #b53a2e;
+  --color-prettylights-syntax-string-regexp: #22663a;
+  --color-prettylights-syntax-markup-list: #6b4e16;
+  --color-prettylights-syntax-markup-heading: #2c5f7c;
+  --color-prettylights-syntax-markup-italic: #1f1e1c;
+  --color-prettylights-syntax-markup-bold: #1f1e1c;
+  --color-prettylights-syntax-markup-deleted-text: #82071e;
+  --color-prettylights-syntax-markup-deleted-bg: #ffebe9;
+  --color-prettylights-syntax-markup-inserted-text: #116329;
+  --color-prettylights-syntax-markup-inserted-bg: #dafbe1;
+  --color-prettylights-syntax-markup-changed-text: #953800;
+  --color-prettylights-syntax-markup-changed-bg: #ffd8b5;
+  --color-prettylights-syntax-markup-ignored-text: #6b6860;
+  --color-prettylights-syntax-markup-ignored-bg: #2c5f7c;
+  --color-prettylights-syntax-meta-diff-range: #6f42c1;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #9b968c;
+
+  --color-btn-text: #1f1e1c;
+  --color-btn-bg: #f2efe8;
+  --color-btn-border: #e5e0d5;
+  --color-btn-shadow: 0 0 transparent;
+  --color-btn-inset-shadow: 0 0 transparent;
+  --color-btn-hover-bg: #ebe7de;
+  --color-btn-hover-border: #d5cfc1;
+  --color-btn-active-bg: #e4dfd4;
+  --color-btn-active-border: #c9c2b2;
+  --color-btn-selected-bg: #ebe7de;
+
+  --color-btn-primary-text: #faf9f5;
+  --color-btn-primary-bg: #2c5f7c;
+  --color-btn-primary-border: rgba(44, 95, 124, 0.35);
+  --color-btn-primary-shadow: 0 0 transparent;
+  --color-btn-primary-inset-shadow: 0 0 transparent;
+  --color-btn-primary-hover-bg: #244f68;
+  --color-btn-primary-hover-border: rgba(36, 79, 104, 0.5);
+  --color-btn-primary-selected-bg: #1e4257;
+  --color-btn-primary-selected-shadow: 0 0 transparent;
+  --color-btn-primary-disabled-text: rgba(250, 249, 245, 0.7);
+  --color-btn-primary-disabled-bg: rgba(44, 95, 124, 0.45);
+  --color-btn-primary-disabled-border: rgba(44, 95, 124, 0.2);
+
+  --color-action-list-item-default-hover-bg: rgba(235, 231, 222, 0.75);
+  --color-segmented-control-bg: #ebe7de;
+  --color-segmented-control-button-bg: #faf9f5;
+  --color-segmented-control-button-selected-border: #d5cfc1;
+
+  --color-fg-default: #1f1e1c;
+  --color-fg-muted: #6b6860;
+  --color-fg-subtle: #8c887e;
+
+  --color-canvas-default: transparent;
+  --color-canvas-overlay: #faf9f5;
+  --color-canvas-inset: #f2efe8;
+  --color-canvas-subtle: #f2efe8;
+
+  --color-border-default: #e5e0d5;
+  --color-border-muted: rgba(229, 224, 213, 0.75);
+  --color-neutral-muted: rgba(107, 104, 96, 0.14);
+
+  --color-accent-fg: #2c5f7c;
+  --color-accent-emphasis: #2c5f7c;
+  --color-accent-muted: rgba(44, 95, 124, 0.32);
+  --color-accent-subtle: rgba(44, 95, 124, 0.1);
+
+  --color-success-fg: #22663a;
+  --color-attention-fg: #9a6700;
+  --color-attention-muted: rgba(154, 103, 0, 0.35);
+  --color-attention-subtle: rgba(250, 204, 21, 0.18);
+  --color-danger-fg: #b53a2e;
+  --color-danger-muted: rgba(181, 58, 46, 0.35);
+  --color-danger-subtle: rgba(181, 58, 46, 0.1);
+
+  --color-primer-shadow-inset: 0 0 transparent;
+  --color-scale-gray-1: #f2efe8;
+  --color-scale-blue-1: #e4eef4;
+
+  --color-social-reaction-bg-hover: #ebe7de;
+  --color-social-reaction-bg-reacted-hover: rgba(44, 95, 124, 0.15);
+}
+
+main .pagination-loader-container {
+  background-image: url("https://github.com/images/modules/pulls/progressive-disclosure-line.svg");
+}
+
+main .gsc-loading-image {
+  background-image: url("https://github.githubassets.com/images/mona-loading-default.gif");
+}

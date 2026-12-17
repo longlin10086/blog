@@ -1,42 +1,65 @@
-/* Register design tokens for Tailwind v4 */
+/* Local handwritten Chinese font (already used for OG calligraphy) */
+@font-face {
+  font-family: "Ma Shan Zheng";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/ma-shan-zheng/ma-shan-zheng-chinese-simplified-400-normal.woff")
+    format("woff");
+}
+
+/* Register editorial design tokens for Tailwind v4 */
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
-  --font-app:
-    var(--font-google-sans-code), "Noto Sans SC Variable", ui-monospace,
-    monospace;
+
+  --font-serif:
+    var(--font-newsreader), "Noto Serif SC Variable", "Songti SC", Georgia,
+    serif;
+  --font-sans:
+    var(--font-literata), "LXGW WenKai TC", "LXGW WenKai Screen",
+    "PingFang SC", "Hiragino Sans GB", serif;
+  --font-mono:
+    var(--font-google-sans-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-hand: var(--font-caveat), "Ma Shan Zheng", cursive;
+  --font-app: var(--font-sans);
 }
 
-/* Light theme values */
+/* Light theme: Warm Editorial Paper & Archival Ink */
 :root,
 [data-theme="light"] {
-  --background: #fbfefb;
-  --foreground: #282728;
-  --accent: #006cac;
-  --accent-foreground: #ffffff;
-  --muted: #e6e6e6;
-  --muted-foreground: #6b7280;
-  --border: #ece9e9;
-  --highlight-soft: rgba(253, 224, 71, 0.24);
-  --highlight-strong: rgba(253, 224, 71, 0.62);
-  --highlight-underline: rgba(234, 179, 8, 0.85);
+  --background: #faf9f5;
+  --surface: #f2efe8;
+  --foreground: #1f1e1c;
+  --accent: #2c5f7c;
+  --accent-foreground: #faf9f5;
+  --muted: #ebe7de;
+  --muted-foreground: #6b6860;
+  --border: #e5e0d5;
+
+  --highlight-soft: rgba(250, 204, 21, 0.22);
+  --highlight-strong: rgba(245, 208, 66, 0.52);
+  --highlight-underline: rgba(217, 155, 26, 0.8);
 }
 
-/* Dark theme values (harmonized with Giscus dark palette) */
+/* Dark theme: Warm Charcoal Paper (harmonized with Kindle / Vitesse / Giscus) */
 [data-theme="dark"] {
-  --background: #1e2432;
-  --foreground: #e6edf3;
-  --accent: #6cb6ff;
-  --accent-foreground: #141923;
-  --muted: #2b3347;
-  --muted-foreground: #96a3b8;
-  --border: #333e54;
-  --highlight-soft: rgba(250, 204, 21, 0.14);
-  --highlight-strong: rgba(245, 158, 11, 0.34);
-  --highlight-underline: rgba(250, 204, 21, 0.72);
+  --background: #161618;
+  --surface: #1e1f22;
+  --foreground: #e5e2dc;
+  --accent: #7ea8c4;
+  --accent-foreground: #161618;
+  --muted: #26272b;
+  --muted-foreground: #8f8d87;
+  --border: #2a2a2f;
+
+  --highlight-soft: rgba(234, 179, 8, 0.14);
+  --highlight-strong: rgba(217, 155, 26, 0.3);
+  --highlight-underline: rgba(234, 179, 8, 0.72);
 }

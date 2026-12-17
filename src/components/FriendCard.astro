@@ -10,27 +10,29 @@ const { blogURL, avatarURL, title, description } = Astro.props;
 ---
 
 <a
-  class="group block w-full no-underline sm:w-80"
+  class="group block no-underline"
   href={blogURL}
   target="_blank"
   rel="noopener noreferrer"
 >
   <div
-    class="border-border bg-background hover:border-accent flex h-24 w-full items-center justify-between gap-4 rounded-sm border-2 px-3 transition duration-200 hover:shadow-lg"
+    class="border-border/80 bg-surface/45 hover:border-accent/45 hover:bg-surface/85 flex items-center gap-4 rounded-lg border px-4 py-3.5 transition-colors duration-200"
   >
     <img
       src={avatarURL}
       alt={title}
-      width="68"
-      height="68"
+      width="52"
+      height="52"
       loading="lazy"
-      class="size-17 shrink-0 rounded-sm object-cover shadow-inner"
+      class="border-border/70 size-13 shrink-0 rounded-full border object-cover"
     />
-    <div class="min-w-0 flex-1 text-end">
-      <div class="text-foreground group-hover:text-accent truncate font-bold">
+    <div class="min-w-0 flex-1">
+      <div
+        class="text-foreground group-hover:text-accent truncate font-serif text-base font-medium transition-colors"
+      >
         {title}
       </div>
-      <div class="text-muted-foreground mt-1 truncate text-sm">
+      <div class="text-muted-foreground mt-0.5 truncate text-xs leading-relaxed">
         {description}
       </div>
     </div>

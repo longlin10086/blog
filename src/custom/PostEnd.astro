@@ -10,13 +10,26 @@ type Props = {
 
 const siteOrigin = new URL(config.site.url).origin;
 const darkThemeUrl = `${siteOrigin}/giscus-dark.css`;
+const lightThemeUrl = `${siteOrigin}/giscus-light.css`;
 ---
 
 <section
-  class="giscus mx-auto mt-10 w-full"
+  class="giscus giscus-wrapper mx-auto mt-12 w-full"
   data-dark-theme-url={darkThemeUrl}
+  data-light-theme-url={lightThemeUrl}
   data-site-origin={siteOrigin}
 ></section>
+
+<style is:global>
+  /* In light mode, multiply makes any #ffffff fallback canvas seamlessly take on our #faf9f5 warm paper tone */
+  html:not([data-theme="dark"]) .giscus-wrapper {
+    mix-blend-mode: multiply;
+  }
+
+  html[data-theme="dark"] .giscus-wrapper {
+    mix-blend-mode: normal;
+  }
+</style>
 
 <script is:inline data-astro-rerun>
   (function () {
@@ -25,16 +38,16 @@ const darkThemeUrl = `${siteOrigin}/giscus-dark.css`;
 
     const siteOrigin = container.getAttribute("data-site-origin") ?? "";
     const darkThemeUrl = container.getAttribute("data-dark-theme-url") ?? "";
+    const lightThemeUrl = container.getAttribute("data-light-theme-url") ?? "";
 
     const getGiscusTheme = () => {
       const isDark =
         document.documentElement.getAttribute("data-theme") === "dark";
-      if (!isDark) return "light";
-      // Use custom blog-matched CSS on the deployed HTTPS origin;
-      // fall back to transparent_dark on localhost/preview so #1e2432 shows through cleanly.
-      return window.location.origin === siteOrigin && darkThemeUrl
-        ? darkThemeUrl
-        : "transparent_dark";
+      const isProdOrigin = window.location.origin === siteOrigin;
+      if (isDark) {
+        return isProdOrigin && darkThemeUrl ? darkThemeUrl : "transparent_dark";
+      }
+      return isProdOrigin && lightThemeUrl ? lightThemeUrl : "noborder_light";
     };
 
     const syncGiscusTheme = () => {
@@ -46,10 +59,7 @@ const darkThemeUrl = `${siteOrigin}/giscus-dark.css`;
       );
     };
 
-    // Expose latest sync helper for shared global listeners
     window.__syncGiscusTheme = syncGiscusTheme;
-
-    // Remove any previously injected giscus script/iframe before mounting
     container.innerHTML = "";
 
     const script = document.createElement("script");
@@ -70,7 +80,6 @@ const darkThemeUrl = `${siteOrigin}/giscus-dark.css`;
     script.async = true;
     container.appendChild(script);
 
-    // Sync Giscus theme when site theme toggles
     if (!window.__giscusThemeObserver) {
       window.__giscusThemeObserver = new MutationObserver(() => {
         window.__syncGiscusTheme?.();
@@ -81,7 +90,6 @@ const darkThemeUrl = `${siteOrigin}/giscus-dark.css`;
       });
     }
 
-    // Re-sync once when Giscus finishes initializing (handles toggles during lazy load)
     if (!window.__giscusMessageBound) {
       window.__giscusMessageBound = true;
       window.addEventListener("message", event => {

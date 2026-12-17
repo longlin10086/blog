@@ -1,34 +1,62 @@
 @plugin "@tailwindcss/typography";
 
 @layer base {
-  /* ===== Override default Tailwind Typography styles ===== */
+  /* ===== Book-grade Chinese & English Editorial Typography ===== */
   .app-prose {
-    @apply prose;
+    @apply prose max-w-none;
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.92;
+    letter-spacing: 0.015em;
+    color: var(--color-foreground);
+    text-autospace: normal;
 
     h1,
     h2,
     h3,
     h4,
     th {
-      @apply text-foreground mb-3;
+      @apply text-foreground font-semibold;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: var(--font-serif);
+      letter-spacing: -0.01em;
+      font-style: normal;
+    }
+
+    h2 {
+      @apply mt-12 mb-4 text-[1.45rem] leading-snug;
     }
 
     h3 {
-      @apply italic;
+      @apply mt-9 mb-3 text-[1.18rem] leading-snug font-semibold not-italic;
     }
 
-    p,
-    strong,
+    h4 {
+      @apply mt-7 mb-2 text-[1.05rem] leading-snug font-medium not-italic;
+    }
+
+    p {
+      @apply text-foreground/92 my-5 text-pretty;
+    }
+
+    strong {
+      @apply text-foreground font-semibold;
+    }
+
     ol,
     ul,
-    figcaption,
-    table,
-    code {
-      @apply text-foreground;
+    table {
+      @apply text-foreground/92;
     }
 
-    a {
-      @apply text-foreground hover:text-accent wrap-break-word decoration-dashed underline-offset-4 focus-visible:no-underline;
+    ul,
+    ol {
+      @apply my-5 space-y-1.5;
     }
 
     ul {
@@ -36,37 +64,43 @@
     }
 
     li {
-      @apply marker:text-accent;
+      @apply marker:text-muted-foreground/75;
+    }
+
+    a {
+      @apply text-foreground decoration-foreground/28 hover:text-accent hover:decoration-accent wrap-break-word underline decoration-1 underline-offset-4 transition-colors duration-200 focus-visible:no-underline;
     }
 
     hr {
-      @apply border-border;
+      @apply border-border/80 my-10;
     }
 
     img {
-      @apply border-border mx-auto border;
+      @apply border-border/60 mx-auto my-7 rounded-md border;
     }
 
     img[role="button"] {
-      @apply cursor-zoom-in;
+      @apply cursor-zoom-in transition-opacity duration-200 hover:opacity-95;
 
       &:focus-visible {
-        @apply outline-2 outline-offset-2 outline-dashed;
+        @apply outline-2 outline-offset-2;
       }
     }
 
     figcaption {
-      @apply opacity-75;
+      @apply text-muted-foreground mt-2.5 text-center text-sm not-italic;
     }
 
     table {
+      @apply text-sm leading-relaxed;
+
       th,
       td {
-        @apply border-border border p-2;
+        @apply border-border/80 border px-3 py-2;
       }
 
       th {
-        @apply py-1.5;
+        @apply bg-surface/70 py-2 font-medium;
       }
 
       th[align="center"],
@@ -86,7 +120,7 @@
     }
 
     .table-wrapper {
-      @apply outline-accent my-7 overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dashed;
+      @apply outline-accent my-7 overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2;
 
       table {
         @apply my-0;
@@ -94,15 +128,70 @@
     }
 
     code {
-      @apply bg-muted/75 text-foreground rounded p-1 wrap-break-word before:content-none after:content-none;
+      font-family: var(--font-mono);
+      @apply bg-surface text-foreground border-border/60 rounded border px-1.5 py-0.5 text-[0.86em] font-normal wrap-break-word before:content-none after:content-none;
     }
 
     .astro-code code {
-      @apply flex-[1_0_100%] bg-inherit p-0;
+      @apply flex-[1_0_100%] border-0 bg-inherit p-0 text-[0.875rem] leading-[1.7];
     }
 
-    blockquote {
-      @apply border-s-accent/80 wrap-break-word opacity-80;
+    /* ===== Bookmark-style Blockquote ===== */
+    blockquote:not(.callout) {
+      position: relative;
+      margin-block: 1.85rem;
+      padding: 1.2rem 2.6rem 1.15rem 1.5rem;
+      border: 1px solid color-mix(in oklab, var(--color-border) 85%, transparent);
+      border-inline-start: 2.5px solid
+        color-mix(in oklab, var(--color-accent) 65%, transparent);
+      border-radius: 0.375rem;
+      background-color: color-mix(
+        in oklab,
+        var(--color-surface) 62%,
+        transparent
+      );
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      font-weight: 400;
+      font-style: normal;
+      line-height: 1.9;
+      color: color-mix(in oklab, var(--color-foreground) 86%, transparent);
+      overflow-wrap: break-word;
+    }
+
+    /* Minimal swallowtail bookmark ribbon hanging from the top edge */
+    blockquote:not(.callout)::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      inset-inline-end: 1.25rem;
+      width: 0.75rem;
+      height: 1.35rem;
+      background-color: color-mix(
+        in oklab,
+        var(--color-accent) 72%,
+        transparent
+      );
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+      pointer-events: none;
+    }
+
+    blockquote:not(.callout) p {
+      margin-block: 0.55rem;
+      color: inherit;
+    }
+
+    blockquote:not(.callout) p:first-of-type {
+      margin-top: 0;
+    }
+
+    blockquote:not(.callout) p:last-of-type {
+      margin-bottom: 0;
+    }
+
+    blockquote p:first-of-type::before,
+    blockquote p:last-of-type::after {
+      content: none;
     }
 
     details:not(.callout) {
@@ -110,125 +199,126 @@
     }
 
     summary {
-      @apply focus-visible:outline-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dashed;
+      @apply focus-visible:outline-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-offset-1;
     }
 
     pre {
-      @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed;
-    }
-
-    mark,
-    .note-highlight {
-      color: inherit;
-      background-color: transparent;
-      padding: 0.04em 0.18em;
-      margin: 0 -0.06em;
-      border-radius: 0.3em 0.12em 0.28em 0.15em;
-      -webkit-box-decoration-break: clone;
-      box-decoration-break: clone;
-      background-image: linear-gradient(
-        104deg,
-        transparent 0%,
-        var(--highlight-soft) 1.5%,
-        var(--highlight-strong) 4%,
-        var(--highlight-strong) 96%,
-        var(--highlight-soft) 98.5%,
-        transparent 100%
-      );
-      background-repeat: no-repeat;
-      background-position: 0 78%;
-      background-size: 0% 72%;
-      transition: background-size var(--highlight-duration, 0.85s)
-        cubic-bezier(0.22, 1, 0.36, 1) var(--highlight-delay, 0ms);
-    }
-
-    mark[data-highlighted="true"],
-    .note-highlight[data-highlighted="true"] {
-      background-size: 100% 72%;
-    }
-
-    mark[data-variant="underline"],
-    .note-highlight[data-variant="underline"] {
-      padding: 0 0.08em 0.12em;
-      margin: 0;
-      border-radius: 0;
-      background-image: linear-gradient(
-        100deg,
-        transparent 0%,
-        var(--highlight-underline) 2%,
-        var(--highlight-underline) 98%,
-        transparent 100%
-      );
-      background-position: 0 96%;
-      background-size: 0% 0.2em;
-    }
-
-    mark[data-variant="underline"][data-highlighted="true"],
-    .note-highlight[data-variant="underline"][data-highlighted="true"] {
-      background-size: 100% 0.2em;
-    }
-
-    mark[data-color="blue"],
-    .note-highlight[data-color="blue"] {
-      --highlight-soft: rgba(56, 189, 248, 0.18);
-      --highlight-strong: rgba(56, 189, 248, 0.42);
-      --highlight-underline: rgba(14, 165, 233, 0.82);
-    }
-
-    mark[data-color="green"],
-    .note-highlight[data-color="green"] {
-      --highlight-soft: rgba(74, 222, 128, 0.18);
-      --highlight-strong: rgba(74, 222, 128, 0.42);
-      --highlight-underline: rgba(34, 197, 94, 0.8);
-    }
-
-    mark[data-color="pink"],
-    .note-highlight[data-color="pink"] {
-      --highlight-soft: rgba(244, 114, 182, 0.18);
-      --highlight-strong: rgba(244, 114, 182, 0.4);
-      --highlight-underline: rgba(236, 72, 153, 0.8);
+      @apply focus-visible:outline-accent my-7 rounded-lg focus-visible:border-transparent focus-visible:outline-2;
     }
   }
 
-  html[data-theme="dark"] .app-prose {
-    mark[data-color="blue"],
+  /* ===== Hand-drawn Scroll-Reveal Note Highlights (Prose & Editorial) ===== */
+  .app-prose mark,
+  .note-highlight {
+    color: inherit;
+    background-color: transparent;
+    padding: 0.04em 0.18em;
+    margin: 0 -0.06em;
+    border-radius: 0.3em 0.12em 0.28em 0.15em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    background-image: linear-gradient(
+      104deg,
+      transparent 0%,
+      var(--highlight-soft) 1.5%,
+      var(--highlight-strong) 4%,
+      var(--highlight-strong) 96%,
+      var(--highlight-soft) 98.5%,
+      transparent 100%
+    );
+    background-repeat: no-repeat;
+    background-position: 0 78%;
+    background-size: 0% 72%;
+    transition: background-size var(--highlight-duration, 0.85s)
+      cubic-bezier(0.22, 1, 0.36, 1) var(--highlight-delay, 0ms);
+  }
+
+  .app-prose mark[data-highlighted="true"],
+  .note-highlight[data-highlighted="true"] {
+    background-size: 100% 72%;
+  }
+
+  .app-prose mark[data-variant="underline"],
+  .note-highlight[data-variant="underline"] {
+    padding: 0 0.08em 0.12em;
+    margin: 0;
+    border-radius: 0;
+    background-image: linear-gradient(
+      100deg,
+      transparent 0%,
+      var(--highlight-underline) 2%,
+      var(--highlight-underline) 98%,
+      transparent 100%
+    );
+    background-position: 0 96%;
+    background-size: 0% 0.2em;
+  }
+
+  .app-prose mark[data-variant="underline"][data-highlighted="true"],
+  .note-highlight[data-variant="underline"][data-highlighted="true"] {
+    background-size: 100% 0.2em;
+  }
+
+  .app-prose mark[data-color="blue"],
+  .note-highlight[data-color="blue"] {
+    --highlight-soft: rgba(56, 189, 248, 0.18);
+    --highlight-strong: rgba(56, 189, 248, 0.38);
+    --highlight-underline: rgba(44, 95, 124, 0.78);
+  }
+
+  .app-prose mark[data-color="green"],
+  .note-highlight[data-color="green"] {
+    --highlight-soft: rgba(74, 222, 128, 0.18);
+    --highlight-strong: rgba(74, 222, 128, 0.38);
+    --highlight-underline: rgba(34, 150, 90, 0.78);
+  }
+
+  .app-prose mark[data-color="pink"],
+  .note-highlight[data-color="pink"] {
+    --highlight-soft: rgba(244, 114, 182, 0.18);
+    --highlight-strong: rgba(244, 114, 182, 0.36);
+    --highlight-underline: rgba(219, 86, 136, 0.78);
+  }
+
+  html[data-theme="dark"] {
+    .app-prose mark[data-color="blue"],
     .note-highlight[data-color="blue"] {
-      --highlight-soft: rgba(56, 189, 248, 0.12);
-      --highlight-strong: rgba(56, 189, 248, 0.3);
-      --highlight-underline: rgba(56, 189, 248, 0.72);
+      --highlight-soft: rgba(126, 168, 196, 0.14);
+      --highlight-strong: rgba(126, 168, 196, 0.3);
+      --highlight-underline: rgba(126, 168, 196, 0.75);
     }
 
-    mark[data-color="green"],
+    .app-prose mark[data-color="green"],
     .note-highlight[data-color="green"] {
       --highlight-soft: rgba(74, 222, 128, 0.12);
-      --highlight-strong: rgba(74, 222, 128, 0.28);
+      --highlight-strong: rgba(74, 222, 128, 0.26);
       --highlight-underline: rgba(74, 222, 128, 0.72);
     }
 
-    mark[data-color="pink"],
+    .app-prose mark[data-color="pink"],
     .note-highlight[data-color="pink"] {
       --highlight-soft: rgba(244, 114, 182, 0.12);
-      --highlight-strong: rgba(244, 114, 182, 0.28);
+      --highlight-strong: rgba(244, 114, 182, 0.26);
       --highlight-underline: rgba(244, 114, 182, 0.72);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .app-prose mark,
-    .app-prose .note-highlight {
+    .note-highlight {
       background-size: 100% 72%;
       transition: none;
     }
 
     .app-prose mark[data-variant="underline"],
-    .app-prose .note-highlight[data-variant="underline"] {
+    .note-highlight[data-variant="underline"] {
       background-size: 100% 0.2em;
     }
   }
 
   /* ===== Code Blocks & Syntax Highlighting ===== */
   .astro-code {
-    @apply outline-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
+    @apply border-border/80 flex rounded-lg border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
   }
 
   html[data-theme="dark"] .astro-code {
@@ -236,16 +326,15 @@
   }
 
   /* Styles for Shiki transformers */
-  /* https://shiki.style/packages/transformers */
   .astro-code {
     .line.diff.add {
-      @apply relative inline-block w-full bg-green-400/20 before:absolute before:-left-3 before:text-green-500 before:content-['+'];
+      @apply relative inline-block w-full bg-green-400/15 before:absolute before:-left-3 before:text-green-600 before:content-['+'] dark:before:text-green-400;
     }
     .line.diff.remove {
-      @apply relative inline-block w-full bg-red-500/20 before:absolute before:-left-3 before:text-red-500 before:content-['-'];
+      @apply relative inline-block w-full bg-red-400/15 before:absolute before:-left-3 before:text-red-600 before:content-['-'] dark:before:text-red-400;
     }
     .line.highlighted {
-      @apply inline-block w-full bg-slate-400/20;
+      @apply inline-block w-full bg-stone-400/15;
     }
     .highlighted-word {
       @apply border-border rounded-sm border px-0.5 py-px;

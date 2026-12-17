@@ -141,26 +141,31 @@ const t = useTranslations(locale);
 
     input {
       font-weight: 400;
+      background-color: var(--surface);
       border: 1px solid var(--border);
     }
 
     input:focus-visible {
-      outline: 1px solid var(--accent);
+      outline: 1.5px solid var(--accent);
     }
 
     .pagefind-ui__result-title a {
-      color: var(--accent);
-      outline-offset: 1px;
+      font-family: var(--font-serif);
+      color: var(--foreground);
+      outline-offset: 2px;
       outline-color: var(--accent);
-      text-decoration-style: dashed;
-      text-underline-offset: 4px;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .pagefind-ui__result-title a:hover {
+      color: var(--accent);
     }
 
     .pagefind-ui__result-title a:focus-visible,
     .pagefind-ui__search-clear:focus-visible {
       text-decoration-line: none;
       outline-width: 2px;
-      outline-style: dashed;
     }
 
     .pagefind-ui__result:last-of-type {
