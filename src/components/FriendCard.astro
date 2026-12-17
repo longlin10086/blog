@@ -1,30 +1,38 @@
 ---
 export interface Props {
-  blogURL?: string;
-  avatarURL?: string;
-  title?: string;
-  description?: string;
+  blogURL: string;
+  avatarURL: string;
+  title: string;
+  description: string;
 }
 
-const {
-  blogURL = "",
-  avatarURL = "",
-  title = "",
-  description = "",
-} = Astro.props;
+const { blogURL, avatarURL, title, description } = Astro.props;
 ---
 
 <a
-  class="min-w-72 max-w-72 max-h-24 min-h-24 mx-4 my-2 no-underline"
+  class="group block w-full no-underline sm:w-80"
   href={blogURL}
+  target="_blank"
+  rel="noopener noreferrer"
 >
   <div
-    class="ease-in-out duration-200 hover:shadow-lg hover:to-current my-2 border-2 rounded-sm border-current min-h-full w-full flex justify-between items-center"
+    class="border-border bg-background hover:border-accent flex h-24 w-full items-center justify-between gap-4 rounded-sm border-2 px-3 transition duration-200 hover:shadow-lg"
   >
-    <img src={avatarURL} width="72" class="!m-0 p-0 my-0 shadow-inner" />
-    <div class="flex-col justify-center items-center mr-4 text-end">
-      <div class="!my-0 relative font-bold">{title}</div>
-      <div class="text-sm text-gray-400">{description}</div>
+    <img
+      src={avatarURL}
+      alt={title}
+      width="68"
+      height="68"
+      loading="lazy"
+      class="size-17 shrink-0 rounded-sm object-cover shadow-inner"
+    />
+    <div class="min-w-0 flex-1 text-end">
+      <div class="text-foreground group-hover:text-accent truncate font-bold">
+        {title}
+      </div>
+      <div class="text-muted-foreground mt-1 truncate text-sm">
+        {description}
+      </div>
     </div>
   </div>
 </a>
