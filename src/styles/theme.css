@@ -22,15 +22,21 @@
   --muted: #e6e6e6;
   --muted-foreground: #6b7280;
   --border: #ece9e9;
+  --highlight-soft: rgba(253, 224, 71, 0.24);
+  --highlight-strong: rgba(253, 224, 71, 0.62);
+  --highlight-underline: rgba(234, 179, 8, 0.85);
 }
 
-/* Dark theme values */
+/* Dark theme values (harmonized with Giscus dark palette) */
 [data-theme="dark"] {
-  --background: #212737;
-  --foreground: #eaedf3;
-  --accent: #eeeeee;
-  --accent-foreground: #212737;
-  --muted: #343f60;
-  --muted-foreground: #afb9ca;
-  --border: #e4e4e4;
+  --background: #1e2432;
+  --foreground: #e6edf3;
+  --accent: #6cb6ff;
+  --accent-foreground: #141923;
+  --muted: #2b3347;
+  --muted-foreground: #96a3b8;
+  --border: #333e54;
+  --highlight-soft: rgba(250, 204, 21, 0.14);
+  --highlight-strong: rgba(245, 158, 11, 0.34);
+  --highlight-underline: rgba(250, 204, 21, 0.72);
 }

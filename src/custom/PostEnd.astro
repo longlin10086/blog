@@ -2,23 +2,52 @@
 // Rendered on each post page, after the share links and before the
 // previous/next links.
 import type { CollectionEntry } from "astro:content";
+import config from "@/config";
 
 type Props = {
   post: CollectionEntry<"posts">;
 };
+
+const siteOrigin = new URL(config.site.url).origin;
+const darkThemeUrl = `${siteOrigin}/giscus-dark.css`;
 ---
 
-<section class="giscus mx-auto mt-10 w-full"></section>
+<section
+  class="giscus mx-auto mt-10 w-full"
+  data-dark-theme-url={darkThemeUrl}
+  data-site-origin={siteOrigin}
+></section>
 
 <script is:inline data-astro-rerun>
   (function () {
     const container = document.querySelector(".giscus");
     if (!container) return;
 
-    const getGiscusTheme = () =>
-      document.documentElement.getAttribute("data-theme") === "dark"
-        ? "dark"
-        : "light";
+    const siteOrigin = container.getAttribute("data-site-origin") ?? "";
+    const darkThemeUrl = container.getAttribute("data-dark-theme-url") ?? "";
+
+    const getGiscusTheme = () => {
+      const isDark =
+        document.documentElement.getAttribute("data-theme") === "dark";
+      if (!isDark) return "light";
+      // Use custom blog-matched CSS on the deployed HTTPS origin;
+      // fall back to transparent_dark on localhost/preview so #1e2432 shows through cleanly.
+      return window.location.origin === siteOrigin && darkThemeUrl
+        ? darkThemeUrl
+        : "transparent_dark";
+    };
+
+    const syncGiscusTheme = () => {
+      const iframe = document.querySelector("iframe.giscus-frame");
+      if (!iframe || !iframe.contentWindow) return;
+      iframe.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme() } } },
+        "https://giscus.app"
+      );
+    };
+
+    // Expose latest sync helper for shared global listeners
+    window.__syncGiscusTheme = syncGiscusTheme;
 
     // Remove any previously injected giscus script/iframe before mounting
     container.innerHTML = "";
@@ -44,17 +73,27 @@ type Props = {
     // Sync Giscus theme when site theme toggles
     if (!window.__giscusThemeObserver) {
       window.__giscusThemeObserver = new MutationObserver(() => {
-        const iframe = document.querySelector("iframe.giscus-frame");
-        if (!iframe || !iframe.contentWindow) return;
-        iframe.contentWindow.postMessage(
-          { giscus: { setConfig: { theme: getGiscusTheme() } } },
-          "https://giscus.app"
-        );
+        window.__syncGiscusTheme?.();
       });
       window.__giscusThemeObserver.observe(document.documentElement, {
         attributes: true,
         attributeFilter: ["data-theme"],
       });
     }
+
+    // Re-sync once when Giscus finishes initializing (handles toggles during lazy load)
+    if (!window.__giscusMessageBound) {
+      window.__giscusMessageBound = true;
+      window.addEventListener("message", event => {
+        if (event.origin !== "https://giscus.app") return;
+        if (typeof event.data === "object" && event.data?.giscus) {
+          if (!window.__giscusInitialSynced) {
+            window.__giscusInitialSynced = true;
+            window.__syncGiscusTheme?.();
+          }
+        }
+      });
+    }
+    window.__giscusInitialSynced = false;
   })();
 </script>

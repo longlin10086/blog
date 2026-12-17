@@ -116,6 +116,114 @@
     pre {
       @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed;
     }
+
+    mark,
+    .note-highlight {
+      color: inherit;
+      background-color: transparent;
+      padding: 0.04em 0.18em;
+      margin: 0 -0.06em;
+      border-radius: 0.3em 0.12em 0.28em 0.15em;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      background-image: linear-gradient(
+        104deg,
+        transparent 0%,
+        var(--highlight-soft) 1.5%,
+        var(--highlight-strong) 4%,
+        var(--highlight-strong) 96%,
+        var(--highlight-soft) 98.5%,
+        transparent 100%
+      );
+      background-repeat: no-repeat;
+      background-position: 0 78%;
+      background-size: 0% 72%;
+      transition: background-size var(--highlight-duration, 0.85s)
+        cubic-bezier(0.22, 1, 0.36, 1) var(--highlight-delay, 0ms);
+    }
+
+    mark[data-highlighted="true"],
+    .note-highlight[data-highlighted="true"] {
+      background-size: 100% 72%;
+    }
+
+    mark[data-variant="underline"],
+    .note-highlight[data-variant="underline"] {
+      padding: 0 0.08em 0.12em;
+      margin: 0;
+      border-radius: 0;
+      background-image: linear-gradient(
+        100deg,
+        transparent 0%,
+        var(--highlight-underline) 2%,
+        var(--highlight-underline) 98%,
+        transparent 100%
+      );
+      background-position: 0 96%;
+      background-size: 0% 0.2em;
+    }
+
+    mark[data-variant="underline"][data-highlighted="true"],
+    .note-highlight[data-variant="underline"][data-highlighted="true"] {
+      background-size: 100% 0.2em;
+    }
+
+    mark[data-color="blue"],
+    .note-highlight[data-color="blue"] {
+      --highlight-soft: rgba(56, 189, 248, 0.18);
+      --highlight-strong: rgba(56, 189, 248, 0.42);
+      --highlight-underline: rgba(14, 165, 233, 0.82);
+    }
+
+    mark[data-color="green"],
+    .note-highlight[data-color="green"] {
+      --highlight-soft: rgba(74, 222, 128, 0.18);
+      --highlight-strong: rgba(74, 222, 128, 0.42);
+      --highlight-underline: rgba(34, 197, 94, 0.8);
+    }
+
+    mark[data-color="pink"],
+    .note-highlight[data-color="pink"] {
+      --highlight-soft: rgba(244, 114, 182, 0.18);
+      --highlight-strong: rgba(244, 114, 182, 0.4);
+      --highlight-underline: rgba(236, 72, 153, 0.8);
+    }
+  }
+
+  html[data-theme="dark"] .app-prose {
+    mark[data-color="blue"],
+    .note-highlight[data-color="blue"] {
+      --highlight-soft: rgba(56, 189, 248, 0.12);
+      --highlight-strong: rgba(56, 189, 248, 0.3);
+      --highlight-underline: rgba(56, 189, 248, 0.72);
+    }
+
+    mark[data-color="green"],
+    .note-highlight[data-color="green"] {
+      --highlight-soft: rgba(74, 222, 128, 0.12);
+      --highlight-strong: rgba(74, 222, 128, 0.28);
+      --highlight-underline: rgba(74, 222, 128, 0.72);
+    }
+
+    mark[data-color="pink"],
+    .note-highlight[data-color="pink"] {
+      --highlight-soft: rgba(244, 114, 182, 0.12);
+      --highlight-strong: rgba(244, 114, 182, 0.28);
+      --highlight-underline: rgba(244, 114, 182, 0.72);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-prose mark,
+    .app-prose .note-highlight {
+      background-size: 100% 72%;
+      transition: none;
+    }
+
+    .app-prose mark[data-variant="underline"],
+    .app-prose .note-highlight[data-variant="underline"] {
+      background-size: 100% 0.2em;
+    }
   }
 
   /* ===== Code Blocks & Syntax Highlighting ===== */
