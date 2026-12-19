@@ -77,6 +77,10 @@
 
     img {
       @apply border-border/60 mx-auto my-7 rounded-md border;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: min(30rem, 65vh);
     }
 
     img[role="button"] {
