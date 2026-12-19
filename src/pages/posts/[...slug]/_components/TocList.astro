@@ -9,9 +9,13 @@ const { items } = Astro.props;
 <ol>
   {
     items.map(item => (
-      <li>
+      <li class={item.children.length > 0 ? "toc-has-children" : undefined}>
         <a href={`#${item.slug}`}>{item.text}</a>
-        {item.children.length > 0 && <Astro.self items={item.children} />}
+        {item.children.length > 0 && (
+          <div class="toc-children">
+            <Astro.self items={item.children} />
+          </div>
+        )}
       </li>
     ))
   }

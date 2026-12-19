@@ -53,25 +53,49 @@ const items = buildTocTree(headings);
       .map(id => document.getElementById(id))
       .filter(heading => heading !== null);
 
+    const article = document.getElementById("article");
+    const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
     let activeId: string | null = null;
+    let hoveredHeading: HTMLElement | null = null;
     let frame = 0;
 
-    // The active section is the last heading that has scrolled above this line.
-    const READING_LINE = 96;
+    function getHeadingForElement(el: Element | null): HTMLElement | null {
+      if (!el || !article?.contains(el)) return null;
+      let match: HTMLElement | null = null;
+      for (const heading of headings) {
+        if (
+          heading === el ||
+          heading.contains(el) ||
+          Boolean(
+            heading.compareDocumentPosition(el) &
+              Node.DOCUMENT_POSITION_FOLLOWING
+          )
+        ) {
+          match = heading;
+        } else {
+          break;
+        }
+      }
+      return match;
+    }
 
-    function update() {
-      frame = 0;
+    function getVisualCenterHeading(): HTMLElement | null {
       const root = document.documentElement;
       const atBottom = root.scrollTop + innerHeight >= root.scrollHeight - 2;
+      if (atBottom) return headings[headings.length - 1] ?? null;
 
+      // Align with readingFocus.ts visual center (~42% from viewport top).
+      const focusY = innerHeight * 0.42;
       let current: HTMLElement | null = null;
       for (const heading of headings) {
-        if (heading.getBoundingClientRect().top > READING_LINE) break;
+        if (heading.getBoundingClientRect().top > focusY) break;
         current = heading;
       }
-      if (atBottom) current = headings[headings.length - 1] ?? current;
+      return current;
+    }
 
-      const id = current?.id ?? null;
+    function applyActive(id: string | null, allowScroll: boolean) {
       if (id === activeId) return;
       activeId = id;
 
@@ -84,7 +108,12 @@ const items = buildTocTree(headings);
         const list = link.closest<HTMLElement>(
           ":is(.toc-side, .toc-popover) nav > ol"
         );
-        if (isActive && list && list.scrollHeight > list.clientHeight) {
+        if (
+          allowScroll &&
+          isActive &&
+          list &&
+          list.scrollHeight > list.clientHeight
+        ) {
           const top = link.offsetTop - list.clientHeight / 2;
           const reduced = matchMedia(
             "(prefers-reduced-motion: reduce)"
@@ -94,22 +123,60 @@ const items = buildTocTree(headings);
       }
     }
 
+    function update() {
+      frame = 0;
+      const current = hoveredHeading ?? getVisualCenterHeading();
+      applyActive(current?.id ?? null, !hoveredHeading);
+    }
+
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    const onScroll = () => {
+      // Scrolling returns priority to the visual center until pointer moves again.
+      hoveredHeading = null;
+      schedule();
+    };
+
+    const onArticlePointerOver = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const target = e.target instanceof Element ? e.target : null;
+      // Only react when hovering actual article content blocks, not empty container gaps.
+      if (!target || target === article) return;
+      const next = getHeadingForElement(target);
+      if (next !== hoveredHeading) {
+        hoveredHeading = next;
+        schedule();
+      }
+    };
+
+    const onArticlePointerLeave = () => {
+      if (!hoveredHeading) return;
+      hoveredHeading = null;
+      schedule();
     };
 
     const backToTop = document.querySelector(".toc-side [data-back-to-top]");
     const scrollToTop = () => scrollTo(0, 0);
 
     backToTop?.addEventListener("click", scrollToTop);
-    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", schedule);
+    if (canHover && article) {
+      article.addEventListener("pointerover", onArticlePointerOver);
+      article.addEventListener("pointerleave", onArticlePointerLeave);
+    }
     update();
 
     cleanup = () => {
       backToTop?.removeEventListener("click", scrollToTop);
-      removeEventListener("scroll", schedule);
+      removeEventListener("scroll", onScroll);
       removeEventListener("resize", schedule);
+      if (canHover && article) {
+        article.removeEventListener("pointerover", onArticlePointerOver);
+        article.removeEventListener("pointerleave", onArticlePointerLeave);
+      }
       cancelAnimationFrame(frame);
     };
   }
@@ -154,6 +221,65 @@ const items = buildTocTree(headings);
   [data-toc-nav] a[aria-current="true"] {
     color: var(--color-accent);
     font-weight: 500;
+  }
+
+  /* ---- collapsible subheadings in side TOC ---- */
+  .toc-side .toc-children {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease,
+      visibility 0s linear 0.28s;
+  }
+  .toc-side .toc-children > ol {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .toc-side li:has(a[aria-current="true"]) > .toc-children,
+  .toc-side li:hover > .toc-children,
+  .toc-side li:focus-within > .toc-children {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease 0.04s,
+      visibility 0s linear 0s;
+  }
+  .toc-side li.toc-has-children > a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }
+  .toc-side li.toc-has-children > a::after {
+    content: "›";
+    flex-shrink: 0;
+    font-size: 0.9em;
+    line-height: 1;
+    opacity: 0.45;
+    transform: rotate(0deg);
+    transition:
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease;
+  }
+  .toc-side li.toc-has-children:has(a[aria-current="true"]) > a:not([aria-current="true"]) {
+    color: var(--color-foreground);
+  }
+  .toc-side li.toc-has-children:has(a[aria-current="true"]) > a::after,
+  .toc-side li.toc-has-children:hover > a::after,
+  .toc-side li.toc-has-children:focus-within > a::after {
+    opacity: 0.75;
+    transform: rotate(90deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .toc-side .toc-children,
+    .toc-side li.toc-has-children > a::after {
+      transition: none;
+    }
   }
   .toc-label {
     flex-shrink: 0;
