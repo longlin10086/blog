@@ -87,8 +87,55 @@
       }
     }
 
+    figure {
+      @apply my-7 flex flex-col items-center;
+
+      img {
+        @apply my-0;
+      }
+
+      a:has(> img) {
+        @apply no-underline;
+      }
+    }
+
     figcaption {
-      @apply text-muted-foreground mt-2.5 text-center text-sm not-italic;
+      @apply mt-2.5 max-w-[36rem] px-3 text-center text-[0.84rem] leading-[1.65] tracking-[0.02em] not-italic;
+      color: color-mix(
+        in oklab,
+        var(--color-muted-foreground) 90%,
+        transparent
+      );
+      text-wrap: balance;
+      transition: color 0.25s ease;
+
+      &::before {
+        content: "";
+        display: inline-block;
+        width: 0.42rem;
+        height: 0.32rem;
+        margin-inline-end: 0.45rem;
+        vertical-align: 0.08em;
+        background-color: color-mix(
+          in oklab,
+          var(--color-muted-foreground) 55%,
+          transparent
+        );
+        clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+        transition: background-color 0.25s ease;
+      }
+    }
+
+    figure:hover figcaption {
+      color: var(--color-muted-foreground);
+
+      &::before {
+        background-color: color-mix(
+          in oklab,
+          var(--color-accent) 78%,
+          transparent
+        );
+      }
     }
 
     table {
@@ -491,8 +538,9 @@
     }
   }
 
-  /* Standalone image paragraphs always remain crisp and un-dimmed */
-  #article.app-prose > p:has(> img:only-child) {
+  /* Standalone images and figures always remain crisp and un-dimmed */
+  #article.app-prose > p:has(> img:only-child),
+  #article.app-prose > figure {
     opacity: 1 !important;
   }
 

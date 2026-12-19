@@ -326,7 +326,7 @@ const ogImage = ogImageUrl
       }
     });
 
-    function open(src, alt, trigger) {
+    function open(src, alt, caption, trigger) {
       if (overlay) return;
       lastFocused = trigger ?? document.activeElement;
 
@@ -335,10 +335,10 @@ const ogImage = ogImageUrl
       overlay.setAttribute("aria-modal", "true");
       overlay.setAttribute(
         "aria-label",
-        alt ? `Image preview: ${alt}` : "Image preview"
+        caption || alt ? `Image preview: ${caption || alt}` : "Image preview"
       );
       overlay.className =
-        "fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/70 backdrop-blur-sm opacity-0 transition-opacity duration-200 motion-reduce:transition-none";
+        "fixed inset-0 z-50 flex cursor-zoom-out flex-col items-center justify-center bg-black/75 backdrop-blur-sm opacity-0 transition-opacity duration-200 motion-reduce:transition-none";
 
       const closeButton = document.createElement("button");
       closeButton.type = "button";
@@ -351,10 +351,18 @@ const ogImage = ogImageUrl
       const image = document.createElement("img");
       image.src = src;
       image.alt = "";
-      image.className =
-        "max-h-[90dvh] max-w-[90dvw] cursor-default object-contain transition-transform duration-100 ease-out motion-reduce:transition-none data-[zoom=drag]:cursor-grabbing data-[zoom=drag]:transition-none data-[zoom=in]:cursor-grab";
+      image.className = `${caption ? "max-h-[82dvh]" : "max-h-[90dvh]"} max-w-[90dvw] cursor-default object-contain transition-transform duration-100 ease-out motion-reduce:transition-none data-[zoom=drag]:cursor-grabbing data-[zoom=drag]:transition-none data-[zoom=in]:cursor-grab`;
+
+      let captionEl = null;
+      if (caption) {
+        captionEl = document.createElement("p");
+        captionEl.textContent = caption;
+        captionEl.className =
+          "pointer-events-none fixed inset-x-4 bottom-6 mx-auto max-w-2xl text-center text-sm leading-relaxed text-white/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] transition-opacity duration-200";
+      }
 
       overlay.append(closeButton, image);
+      if (captionEl) overlay.append(captionEl);
       overlay.addEventListener("click", e => {
         if (e.target === overlay && currentScale <= 1) close();
       });
@@ -374,6 +382,7 @@ const ogImage = ogImageUrl
         image.style.transform = `scale(${currentScale}) translate(${translateX}px, ${translateY}px)`;
         // A backdrop click only closes at fit size, so drop the zoom-out cursor while zoomed.
         overlay?.classList.toggle("cursor-zoom-out", currentScale <= 1);
+        captionEl?.classList.toggle("opacity-0", currentScale > 1);
       }
 
       function resetTransform() {
@@ -383,6 +392,7 @@ const ogImage = ogImageUrl
         image.style.transform = "";
         image.removeAttribute("data-zoom");
         overlay?.classList.add("cursor-zoom-out");
+        captionEl?.classList.remove("opacity-0");
       }
 
       // Keep the zoomed image from being panned past its edges.
@@ -646,7 +656,12 @@ const ogImage = ogImageUrl
     }
 
     function activate(image) {
-      open(image.currentSrc || image.src, image.alt, image);
+      const caption =
+        image
+          .closest("figure")
+          ?.querySelector("figcaption")
+          ?.textContent?.trim() || "";
+      open(image.currentSrc || image.src, image.alt, caption, image);
     }
 
     article.addEventListener("click", e => {

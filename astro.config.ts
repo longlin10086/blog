@@ -17,6 +17,7 @@ import {
 import { transformerFileName } from "./src/utils/transformers/fileName";
 import { rehypeTableWrapper } from "./src/utils/rehypeTableWrapper";
 import { rehypeHighlightMark } from "./src/utils/rehypeHighlightMark";
+import { rehypeImageCaption } from "./src/utils/rehypeImageCaption";
 import {
   inlineTocDeprecation,
   rehypeInlineToc,
@@ -51,6 +52,7 @@ export default defineConfig({
         rehypeCallouts,
         rehypeTableWrapper,
         rehypeHighlightMark,
+        rehypeImageCaption,
       ],
     }),
     shikiConfig: {
