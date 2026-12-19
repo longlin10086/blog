@@ -1,196 +1,155 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import type { APIRoute } from "astro";
-import satori from "satori";
-import sharp from "sharp";
-import { fontData, experimental_getFontFileURL } from "astro:assets";
-import { getFontPathByWeight } from "@/utils/getFontPathByWeight";
 import config from "@/config";
+import {
+  POSTCARD_COLORS,
+  createAirmailBorderSvg,
+  createCornerRubberStamp,
+  createPostcardSignature,
+  createStampAndPostmarkBlock,
+  renderPostcardOgPng,
+} from "@/utils/og";
 
 export const GET: APIRoute = async context => {
-  const fonts = fontData["--font-google-sans-code"];
-  const regularFontPath = getFontPathByWeight(fonts, 400);
-  const boldFontPath = getFontPathByWeight(fonts, 700);
+  const hostname = new URL(config.site.url).hostname;
+  const siteTitle = config.site.description;
+  const englishNote = "Code, quiet notes, and occasional detours.";
 
-  if (regularFontPath === undefined || boldFontPath === undefined) {
-    throw new Error("Cannot find the font path.");
-  }
-
-  const [regularData, boldData, cjkData] = await Promise.all([
-    fetch(experimental_getFontFileURL(regularFontPath, context.url)).then(res =>
-      res.arrayBuffer()
-    ),
-    fetch(experimental_getFontFileURL(boldFontPath, context.url)).then(res =>
-      res.arrayBuffer()
-    ),
-    readFile(
-      path.resolve(
-        "public/fonts/ma-shan-zheng/ma-shan-zheng-chinese-simplified-400-normal.ttf"
-      )
-    ),
-  ]);
-
-  const svg = await satori(
-    {
+  return renderPostcardOgPng(
+    ({ handTitleFamily, bodyFamily }) => ({
       key: null,
       type: "div",
       props: {
         style: {
-          background: "#fefbfb",
-          width: "100%",
-          height: "100%",
+          position: "relative",
+          boxSizing: "border-box",
+          width: 1200,
+          height: 630,
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontFamily: "Google Sans Code, Ma Shan Zheng",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "54px 66px 52px 72px",
+          background: POSTCARD_COLORS.paper,
+          color: POSTCARD_COLORS.ink,
+          fontFamily: bodyFamily,
         },
         children: [
-          {
-            type: "div",
-            props: {
-              style: {
-                position: "absolute",
-                top: "-1px",
-                right: "-1px",
-                boxSizing: "border-box",
-                border: "4px solid #000",
-                background: "#ecebeb",
-                opacity: "0.9",
-                borderRadius: "4px",
-                display: "flex",
-                justifyContent: "center",
-                margin: "2.5rem",
-                width: "88%",
-                height: "80%",
-              },
-            },
-          },
+          createAirmailBorderSvg(),
+          // Top row: vintage PAR AVION stamp on left + stamp & postmark on right
           {
             type: "div",
             props: {
               style: {
                 position: "relative",
-                boxSizing: "border-box",
-                border: "4px solid #000",
-                background: "#fefbfb",
-                borderRadius: "4px",
+                width: "100%",
                 display: "flex",
-                justifyContent: "center",
-                margin: "2rem",
-                width: "88%",
-                height: "80%",
+                justifyContent: "space-between",
+                alignItems: "flex-start",
               },
-              children: {
-                type: "div",
-                props: {
-                  style: {
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    margin: "20px",
-                    width: "90%",
-                    height: "90%",
+              children: [
+                {
+                  type: "div",
+                  props: {
+                    style: { display: "flex", paddingTop: "8px" },
+                    children: createCornerRubberStamp([
+                      "POST CARD",
+                      "PAR AVION",
+                    ]),
                   },
-                  children: [
-                    {
-                      type: "div",
-                      props: {
-                        style: {
-                          display: "flex",
-                          flexDirection: "column",
-                          justifyContent: "center",
-                          alignItems: "center",
-                          height: "90%",
-                          maxHeight: "90%",
-                          overflow: "hidden",
-                          textAlign: "center",
-                        },
-                        children: [
-                          {
-                            type: "p",
-                            props: {
-                              style: {
-                                fontSize: 72,
-                                fontWeight: "bold",
-                                margin: "0 0 31px",
-                                width: "100%",
-                              },
-                              children: config.site.title,
-                            },
-                          },
-                          {
-                            type: "p",
-                            props: {
-                              style: { fontSize: 28, margin: 0, width: "100%" },
-                              children: config.site.description,
-                            },
-                          },
-                        ],
-                      },
-                    },
-                    {
-                      type: "div",
-                      props: {
-                        style: {
-                          display: "flex",
-                          justifyContent: "flex-end",
-                          width: "100%",
-                          marginBottom: "8px",
-                          fontSize: 28,
-                        },
-                        children: {
-                          type: "span",
-                          props: {
-                            style: { overflow: "hidden", fontWeight: "bold" },
-                            children: new URL(config.site.url).hostname,
-                          },
-                        },
-                      },
-                    },
-                  ],
                 },
+                createStampAndPostmarkBlock(),
+              ],
+            },
+          },
+          // Middle greeting block (pulled slightly upward to balance stamp height)
+          {
+            type: "div",
+            props: {
+              style: {
+                position: "relative",
+                display: "flex",
+                flexDirection: "column",
+                gap: "16px",
+                marginTop: "-42px",
+                maxWidth: "820px",
               },
+              children: [
+                {
+                  type: "div",
+                  props: {
+                    style: {
+                      fontFamily: handTitleFamily,
+                      fontSize: 68,
+                      fontWeight: 700,
+                      lineHeight: 1.24,
+                      letterSpacing: "0.02em",
+                      color: POSTCARD_COLORS.ink,
+                    },
+                    children: siteTitle,
+                  },
+                },
+                {
+                  type: "div",
+                  props: {
+                    style: {
+                      fontFamily: "Caveat",
+                      fontSize: 36,
+                      fontWeight: 400,
+                      lineHeight: 1.35,
+                      color: POSTCARD_COLORS.muted,
+                      letterSpacing: "0.01em",
+                    },
+                    children: englishNote,
+                  },
+                },
+              ],
+            },
+          },
+          // Bottom postcard footer: domain left, handwritten signature right
+          {
+            type: "div",
+            props: {
+              style: {
+                position: "relative",
+                width: "100%",
+                display: "flex",
+                alignItems: "flex-end",
+                justifyContent: "space-between",
+              },
+              children: [
+                {
+                  type: "div",
+                  props: {
+                    style: {
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "12px",
+                      paddingBottom: "6px",
+                    },
+                    children: [
+                      {
+                        type: "span",
+                        props: {
+                          style: {
+                            fontFamily: "Google Sans Code",
+                            fontSize: 17,
+                            fontWeight: 500,
+                            color: POSTCARD_COLORS.airmailBlue,
+                            letterSpacing: "0.04em",
+                          },
+                          children: hostname,
+                        },
+                      },
+                    ],
+                  },
+                },
+                createPostcardSignature(),
+              ],
             },
           },
         ],
       },
-    },
-    {
-      width: 1200,
-      height: 630,
-      embedFont: true,
-      fonts: [
-        {
-          name: "Google Sans Code",
-          data: regularData,
-          weight: 400,
-          style: "normal",
-        },
-        {
-          name: "Google Sans Code",
-          data: boldData,
-          weight: 700,
-          style: "normal",
-        },
-        {
-          name: "Ma Shan Zheng",
-          data: cjkData,
-          weight: 400,
-          style: "normal",
-        },
-        {
-          name: "Ma Shan Zheng",
-          data: cjkData,
-          weight: 700,
-          style: "normal",
-        },
-      ],
-    }
+    }),
+    context.url,
+    `${siteTitle}${englishNote}`
   );
-
-  const pngBuffer = await sharp(Buffer.from(svg)).png().toBuffer();
-
-  return new Response(new Uint8Array(pngBuffer), {
-    headers: { "Content-Type": "image/png" },
-  });
 };

@@ -1,14 +1,18 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
-import { fontData, experimental_getFontFileURL } from "astro:assets";
-import satori from "satori";
-import sharp from "sharp";
-import { getFontPathByWeight } from "@/utils/getFontPathByWeight";
+import { getCollection, type CollectionEntry } from "astro:content";
 import { getPostSlug } from "@/utils/getPostPaths";
 import { postFilter } from "@/utils/postFilter";
 import config from "@/config";
+import {
+  POSTCARD_COLORS,
+  createAirmailBorderSvg,
+  createCornerRubberStamp,
+  createPostcardSignature,
+  createStampAndPostmarkBlock,
+  renderPostcardOgPng,
+  truncateVisual,
+  visualLength,
+} from "@/utils/og";
 
 export async function getStaticPaths() {
   if (!config.features.dynamicOgImage) {
@@ -25,14 +29,11 @@ export async function getStaticPaths() {
   }));
 }
 
-let cjkFontPromise: Promise<Buffer> | undefined;
-function getCjkFont() {
-  cjkFontPromise ??= readFile(
-    path.resolve(
-      "public/fonts/ma-shan-zheng/ma-shan-zheng-chinese-simplified-400-normal.ttf"
-    )
-  );
-  return cjkFontPromise;
+function formatPostcardDate(date: Date): string {
+  const dd = String(date.getDate()).padStart(2, "0");
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const yyyy = date.getFullYear();
+  return `${dd}/${mm}/${yyyy}`;
 }
 
 export const GET: APIRoute = async ({ props, url }) => {
@@ -40,183 +41,157 @@ export const GET: APIRoute = async ({ props, url }) => {
     return new Response(null, { status: 404, statusText: "Not found" });
   }
 
-  const fonts = fontData["--font-google-sans-code"];
-  const regularFontPath = getFontPathByWeight(fonts, 400);
-  const boldFontPath = getFontPathByWeight(fonts, 700);
+  const post = props as CollectionEntry<"posts">;
+  const { title, description, pubDatetime, tags = [] } = post.data;
+  const hostname = new URL(config.site.url).hostname;
+  const visibleTags = tags.slice(0, 3);
+  const formattedDate = formatPostcardDate(pubDatetime);
 
-  if (regularFontPath === undefined || boldFontPath === undefined) {
-    throw new Error("Cannot find the font path.");
-  }
+  const cleanDesc =
+    description && description.trim() !== title.trim()
+      ? truncateVisual(description.trim(), 66)
+      : "";
 
-  const [regularData, boldData, cjkData] = await Promise.all([
-    fetch(experimental_getFontFileURL(regularFontPath, url)).then(res =>
-      res.arrayBuffer()
-    ),
-    fetch(experimental_getFontFileURL(boldFontPath, url)).then(res =>
-      res.arrayBuffer()
-    ),
-    getCjkFont(),
-  ]);
+  const titleVisualLen = visualLength(title);
+  const titleFontSize =
+    titleVisualLen > 38 ? 50 : titleVisualLen > 24 ? 58 : 66;
 
-  const svg = await satori(
-    {
+  return renderPostcardOgPng(
+    ({ handTitleFamily, bodyFamily }) => ({
       key: null,
       type: "div",
       props: {
         style: {
-          background: "#fefbfb",
-          width: "100%",
-          height: "100%",
+          position: "relative",
+          boxSizing: "border-box",
+          width: 1200,
+          height: 630,
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontFamily: "Google Sans Code, Ma Shan Zheng",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "54px 66px 52px 72px",
+          background: POSTCARD_COLORS.paper,
+          color: POSTCARD_COLORS.ink,
+          fontFamily: bodyFamily,
         },
         children: [
-          {
-            type: "div",
-            props: {
-              style: {
-                position: "absolute",
-                top: "-1px",
-                right: "-1px",
-                boxSizing: "border-box",
-                border: "4px solid #000",
-                background: "#ecebeb",
-                opacity: "0.9",
-                borderRadius: "4px",
-                display: "flex",
-                justifyContent: "center",
-                margin: "2.5rem",
-                width: "88%",
-                height: "80%",
-              },
-            },
-          },
+          createAirmailBorderSvg(),
+          // Top row: vintage PAR AVION stamp on left + perforated stamp & postmark on right
           {
             type: "div",
             props: {
               style: {
                 position: "relative",
-                boxSizing: "border-box",
-                border: "4px solid #000",
-                background: "#fefbfb",
-                borderRadius: "4px",
+                width: "100%",
                 display: "flex",
-                justifyContent: "center",
-                margin: "2rem",
-                width: "88%",
-                height: "80%",
+                justifyContent: "space-between",
+                alignItems: "flex-start",
               },
-              children: {
-                type: "div",
-                props: {
-                  style: {
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    margin: "20px",
-                    width: "90%",
-                    height: "90%",
+              children: [
+                {
+                  type: "div",
+                  props: {
+                    style: { display: "flex", paddingTop: "8px" },
+                    children: createCornerRubberStamp(visibleTags, bodyFamily),
                   },
-                  children: [
-                    {
-                      type: "p",
-                      props: {
-                        lang: "zh-CN",
-                        style: {
-                          fontSize: 72,
-                          fontWeight: "bold",
-                          margin: "17px 0 0",
-                          maxHeight: "80%",
-                          overflow: "hidden",
-                        },
-                        children: props.data.title,
-                      },
-                    },
-                    {
-                      type: "div",
-                      props: {
-                        style: {
-                          display: "flex",
-                          justifyContent: "space-between",
-                          width: "100%",
-                          marginBottom: "8px",
-                          fontSize: 28,
-                        },
-                        children: [
-                          {
-                            type: "span",
-                            props: {
-                              children: [
-                                "by ",
-                                {
-                                  type: "span",
-                                  props: {
-                                    style: {
-                                      overflow: "hidden",
-                                      fontWeight: "bold",
-                                    },
-                                    children: props.data.author,
-                                  },
-                                },
-                              ],
-                            },
-                          },
-                          {
-                            type: "span",
-                            props: {
-                              style: { overflow: "hidden", fontWeight: "bold" },
-                              children: config.site.title,
-                            },
-                          },
-                        ],
-                      },
-                    },
-                  ],
                 },
+                createStampAndPostmarkBlock(),
+              ],
+            },
+          },
+          // Middle handwritten message block
+          {
+            type: "div",
+            props: {
+              style: {
+                position: "relative",
+                display: "flex",
+                flexDirection: "column",
+                gap: "18px",
+                marginTop: "-42px",
+                maxWidth: "820px",
               },
+              children: [
+                {
+                  type: "div",
+                  props: {
+                    style: {
+                      fontFamily: handTitleFamily,
+                      fontSize: titleFontSize,
+                      fontWeight: 700,
+                      lineHeight: 1.28,
+                      letterSpacing: "0.015em",
+                      color: POSTCARD_COLORS.ink,
+                    },
+                    children: title,
+                  },
+                },
+                ...(cleanDesc
+                  ? [
+                      {
+                        type: "div",
+                        props: {
+                          style: {
+                            fontFamily: bodyFamily,
+                            fontSize: 25,
+                            fontWeight: 400,
+                            lineHeight: 1.6,
+                            color: POSTCARD_COLORS.muted,
+                          },
+                          children: cleanDesc,
+                        },
+                      },
+                    ]
+                  : []),
+              ],
+            },
+          },
+          // Bottom postcard footer: domain left, handwritten signature right
+          {
+            type: "div",
+            props: {
+              style: {
+                position: "relative",
+                width: "100%",
+                display: "flex",
+                alignItems: "flex-end",
+                justifyContent: "space-between",
+              },
+              children: [
+                {
+                  type: "div",
+                  props: {
+                    style: {
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "12px",
+                      paddingBottom: "6px",
+                    },
+                    children: [
+                      {
+                        type: "span",
+                        props: {
+                          style: {
+                            fontFamily: "Google Sans Code",
+                            fontSize: 17,
+                            fontWeight: 500,
+                            color: POSTCARD_COLORS.airmailBlue,
+                            letterSpacing: "0.04em",
+                          },
+                          children: hostname,
+                        },
+                      },
+                    ],
+                  },
+                },
+                createPostcardSignature(formattedDate),
+              ],
             },
           },
         ],
       },
-    },
-    {
-      width: 1200,
-      height: 630,
-      embedFont: true,
-      fonts: [
-        {
-          name: "Google Sans Code",
-          data: regularData,
-          weight: 400,
-          style: "normal",
-        },
-        {
-          name: "Google Sans Code",
-          data: boldData,
-          weight: 700,
-          style: "normal",
-        },
-        {
-          name: "Ma Shan Zheng",
-          data: cjkData,
-          weight: 400,
-          style: "normal",
-        },
-        {
-          name: "Ma Shan Zheng",
-          data: cjkData,
-          weight: 700,
-          style: "normal",
-        },
-      ],
-    }
+    }),
+    url,
+    `${title}${cleanDesc}${visibleTags.join("")}`
   );
-
-  const pngBuffer = await sharp(Buffer.from(svg)).png().toBuffer();
-
-  return new Response(new Uint8Array(pngBuffer), {
-    headers: { "Content-Type": "image/png" },
-  });
 };

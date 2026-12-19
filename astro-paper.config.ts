@@ -7,7 +7,7 @@ export default defineAstroPaperConfig({
     description: "Longlin 的个人小站",
     author: "Longlin",
     profile: "https://github.com/longlin10086",
-    ogImage: "longlin-og.png",
+    ogImage: "og.png",
     lang: "zh",
     timezone: "Asia/Shanghai",
     dir: "ltr",
