@@ -316,6 +316,186 @@
     }
   }
 
+  /* ===== Subtle Reading-Focus Cue (Desktop Hover + Visual-Center Fallback) ===== */
+  #article.app-prose > p,
+  #article.app-prose > :is(ul, ol, blockquote, h2, h3, h4) {
+    transition:
+      opacity 0.3s ease,
+      background-color 0.25s ease,
+      color 0.25s ease;
+  }
+
+  #article.app-prose > p:not(:has(> img:only-child)) {
+    position: relative;
+    margin-block: 0.6rem;
+    margin-inline: -0.5rem;
+    padding: 0.38rem 0.55rem 0.38rem 0.7rem;
+    border-radius: 0.375rem;
+  }
+
+  #article.app-prose > p:not(:has(> img:only-child))::before {
+    content: "";
+    position: absolute;
+    inset-block: 0.55rem;
+    inset-inline-start: 0.1rem;
+    width: 2px;
+    border-radius: 999px;
+    background-color: color-mix(in oklab, var(--color-accent) 48%, transparent);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+
+  @media (min-width: 48rem) {
+    #article.app-prose > p:not(:has(> img:only-child)) {
+      margin-inline: -0.65rem;
+      padding: 0.4rem 0.65rem;
+    }
+
+    #article.app-prose > p:not(:has(> img:only-child))::before {
+      inset-inline-start: -0.45rem;
+    }
+  }
+
+  #article.app-prose > :is(ul, ol) > li {
+    border-radius: 0.25rem;
+    transition:
+      opacity 0.28s ease,
+      background-color 0.22s ease,
+      color 0.22s ease;
+  }
+
+  /* Visual-center scroll focus wrapped in :where() (0 specificity) so desktop :hover ALWAYS wins cleanly */
+  :where(
+    #article.app-prose[data-reading-focus="true"]
+      > :is(p, ul, ol, blockquote):not([data-reading-active="true"]):not(
+        :has(> li[data-reading-active="true"])
+      )
+  ) {
+    opacity: 0.54;
+  }
+
+  :where(#article.app-prose[data-reading-focus="true"] > :is(h2, h3, h4)) {
+    opacity: 0.76;
+  }
+
+  :where(
+    #article.app-prose[data-reading-focus="true"]
+      > p[data-reading-active="true"]
+  ) {
+    opacity: 1;
+    color: var(--color-foreground);
+    background-color: color-mix(in oklab, var(--color-surface) 40%, transparent);
+  }
+
+  :where(
+      #article.app-prose[data-reading-focus="true"]
+        > p[data-reading-active="true"]
+    )::before {
+    opacity: 1;
+  }
+
+  :where(
+    #article.app-prose[data-reading-focus="true"]
+      > :is(ul, ol):has(> li[data-reading-active="true"])
+      > li:not([data-reading-active="true"])
+  ) {
+    opacity: 0.56;
+  }
+
+  :where(
+    #article.app-prose[data-reading-focus="true"]
+      > :is(ul, ol)
+      > li[data-reading-active="true"]
+  ) {
+    opacity: 1;
+    color: var(--color-foreground);
+    background-color: color-mix(in oklab, var(--color-surface) 36%, transparent);
+  }
+
+  :where(
+      #article.app-prose[data-reading-focus="true"]
+        > :is(ul, ol)
+        > li[data-reading-active="true"]
+    )::marker {
+    color: color-mix(in oklab, var(--color-accent) 70%, transparent);
+  }
+
+  /* Desktop pointer hover takes priority over visual-center focus */
+  @media (hover: hover) and (pointer: fine) {
+    #article.app-prose:has(
+        > p:hover,
+        > ul > li:hover,
+        > ol > li:hover
+      ):not(:has(> p > img:only-child:hover))
+      > :is(p, ul, ol, blockquote):not(:hover) {
+      opacity: 0.48;
+      background-color: transparent;
+    }
+
+    #article.app-prose:has(
+        > p:hover,
+        > ul > li:hover,
+        > ol > li:hover
+      ):not(:has(> p > img:only-child:hover))
+      > p:not(:hover)::before {
+      opacity: 0;
+    }
+
+    #article.app-prose:has(> p:hover):not(:has(> p > img:only-child:hover))
+      > :is(ul, ol)
+      > li[data-reading-active="true"] {
+      background-color: transparent;
+    }
+
+    #article.app-prose:has(
+        > p:hover,
+        > ul > li:hover,
+        > ol > li:hover
+      ):not(:has(> p > img:only-child:hover))
+      > :is(h2, h3, h4) {
+      opacity: 0.72;
+    }
+
+    #article.app-prose > p:not(:has(> img:only-child)):hover {
+      opacity: 1;
+      color: var(--color-foreground);
+      background-color: color-mix(
+        in oklab,
+        var(--color-surface) 44%,
+        transparent
+      );
+    }
+
+    #article.app-prose > p:not(:has(> img:only-child)):hover::before {
+      opacity: 1;
+    }
+
+    #article.app-prose > :is(ul, ol):has(> li:hover) > li:not(:hover) {
+      opacity: 0.5;
+      background-color: transparent;
+    }
+
+    #article.app-prose > :is(ul, ol) > li:hover {
+      opacity: 1;
+      color: var(--color-foreground);
+      background-color: color-mix(
+        in oklab,
+        var(--color-surface) 38%,
+        transparent
+      );
+    }
+
+    #article.app-prose > :is(ul, ol) > li:hover::marker {
+      color: color-mix(in oklab, var(--color-accent) 70%, transparent);
+    }
+  }
+
+  /* Standalone image paragraphs always remain crisp and un-dimmed */
+  #article.app-prose > p:has(> img:only-child) {
+    opacity: 1 !important;
+  }
+
   /* ===== Code Blocks & Syntax Highlighting ===== */
   .astro-code {
     @apply border-border/80 flex rounded-lg border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
